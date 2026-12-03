@@ -732,6 +732,19 @@ html[dir=rtl] .dbh{direction:rtl}
 .dov i.p.x,.dov i.p.y{opacity:1;box-shadow:0 0 0 1px var(--tx)}
 .dov i{height:4px;border-radius:1px;background:var(--bd)}
 .dov i.x{background:var(--ok)}.dov i.y{background:#ecb53c}
+
+.bartb .shr{color:#c54a0a;border-color:#c54a0a}
+@media(max-width:480px){.bartb .dbr{gap:4px;flex-wrap:nowrap}.bartb .tl{padding:0 7px;font-size:12.5px;white-space:nowrap}}
+@media(max-width:340px){.bartb .tl{padding:0 5px;font-size:11.5px}}
+.rxs.sm{max-width:420px;text-align:center}
+.rxs.sm .rxnm{font-size:20px;font-weight:700;margin:2px 0}
+.rxs.sm .rxmt{color:var(--mut);font-size:14px;margin-bottom:12px;direction:rtl;unicode-bidi:plaintext}
+.rxs.sm .rxbars{display:grid;gap:8px;padding:8px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)}
+.rxs.sm .rxbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.rxs.sm .rxbtns .rxnew{width:100%;padding:0 8px}
+.rxs.sm .rxbtns .pl{background:#c54a0a;color:#fff;border-style:solid}
+.rxs.sm .rxsave{margin-top:4px}.rxs.sm .rxsave input{flex:1;min-width:0}
+.rxtoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:90;background:var(--tx);color:var(--card);padding:10px 16px;border-radius:10px;font-size:14px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 </style>
 </head>
 <body>
@@ -1433,6 +1446,7 @@ function dBarUI(){const n=BARS.length,t=$('bartb'),ov=$('dov'),wide=dWide(),EN=w
  if(n==1)r1+=`<button type="button" class="badd" data-dup="0">⧉ ${EN?'Duplicate bar':'שכפל תיבה'}</button>`;
  if(!wide&&n>1){if(n<MAXB)r1+=`<button type="button" class="tl" data-dup="${dBar}">⧉ ${EN?'Duplicate':'שכפל'}</button>`;r1+=`<button type="button" class="tl" data-del="${dBar}">✕ ${EN?'Delete':'מחק'}</button>`}
  if(n>1){const lp=`<button type="button" class="tl lp${dLoop?' on':''}" data-loop aria-pressed="${dLoop}">🔁 ${EN?(wide?'Loop the selected bar only':'This bar only'):(wide?'נגן רק את התיבה הנבחרת':'רק זו')}</button>`;r1+=lp}
+ r1+=`<button type="button" class="tl shr" data-share>🔗 ${EN?'Share':'שתף'}</button>`;
  t.innerHTML=`<div class="dbr">${r1}</div>`+(r2?`<div class="dbr">${r2}</div>`:'');
  if(!wide&&n>1){ov.hidden=false;ov.innerHTML=BARS.map((p,bi)=>`<button type="button" class="b${bi==dBar?' on':''}" data-sel="${bi}" aria-label="${dLbl()} ${bi+1}"><span class="n">${bi+1}</span>${['hh','sn','bd'].map(k=>`<div style="grid-template-columns:repeat(${dN},1fr)">${p[k].map(v=>`<i class="${v==1?'x':v==2?'y':''}"></i>`).join('')}</div>`).join('')}</button>`).join('')}
  else{ov.hidden=true;ov.innerHTML=''}}
@@ -1757,7 +1771,7 @@ function menuHtml(){
  return `<div><h3>${T('שפה','Language')}</h3>${seg('lang',[['he','עברית'],['en','English']],LANG)}</div>`+
   `<div><h3>${T('מראה','Appearance')}</h3>${seg('theme',[['light','☀️ '+T('בהיר','Light')],['dark','🌙 '+T('כהה','Dark')]],th)}</div>`+
   `<div><h3>${T('צליל מטרונום','Metronome sound')}</h3><div class="sopt">${snd.map(([v,l])=>`<button type="button" data-snd="${v}" class="${v==mSnd?'on':''}" aria-pressed="${v==mSnd}"><span>${l}</span><span class="ck">✓</span></button>`).join('')}</div></div>`+
-  `<div class="credit">${T('נכתב על ידי דין קילשטיין','Written by Dean Kilstein')} · v2.0.34</div>`}
+  `<div class="credit">${T('נכתב על ידי דין קילשטיין','Written by Dean Kilstein')} · v2.0.38</div>`}
 function openMenu(){menuOpen=true;$('smenu').innerHTML=menuHtml();$('smenu').hidden=false;$('gear').setAttribute('aria-expanded','true')}
 function closeMenu(){menuOpen=false;$('smenu').hidden=true;$('gear').setAttribute('aria-expanded','false')}
 $('gear').setAttribute('aria-label',T('הגדרות','Settings'));$('gear').title=T('הגדרות','Settings');
@@ -2122,6 +2136,62 @@ try{// "Rhythms" menu for the drum machine — built-in grooves + the user's own
  matchMedia('(min-width:520px)').addEventListener('change',()=>{if(ov)render()});
  btn.onclick=openM;
  window.wtkRhythms={BUILT,get mine(){return mine},apply,open:openM,close:closeM};
+
+ // ===== share a rhythm as a link (the whole groove is packed into the link itself; no server) =====
+ const HOME='https://deankilll.github.io/whatsthekey/';
+ const B64='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+ function pack(p){const bars=p.bars&&p.bars.length>1?p.bars:[{hh:p.hh,sn:p.sn,bd:p.bd}],n=p.B*p.C,cells=[];
+  bars.forEach(b=>['hh','sn','bd'].forEach(k=>{for(let i=0;i<n;i++)cells.push(Math.max(0,Math.min(2,b[k][i]|0)))}));
+  let out='';for(let i=0;i<cells.length;i+=3)out+=B64[(cells[i]||0)*16+(cells[i+1]||0)*4+(cells[i+2]||0)];
+  return ['1',p.B,p.C,p.div||2,p.bpm,bars.length,out,encodeURIComponent(p.name||'')].join('.')}
+ function unpack(str){const f=str.split('.');if(f[0]!=='1'||f.length<8)throw 0;
+  const B=+f[1],C=+f[2],div=+f[3],bpm=+f[4],nb=+f[5],n=B*C;
+  if(!(B>=1&&B<=8&&C>=1&&C<=6&&n<=48&&nb>=1&&nb<=MAXB&&bpm>=20&&bpm<=320&&div>=1&&div<=6))throw 0;
+  const cells=[];for(const ch of f[6]){const v=B64.indexOf(ch);if(v<0)throw 0;cells.push(v>>4&3,v>>2&3,v&3)}
+  if(cells.length<nb*3*n)throw 0;let k=0;const bars=[];
+  for(let b=0;b<nb;b++){const o={};for(const r of ['hh','sn','bd']){o[r]=cells.slice(k,k+n).map(v=>Math.min(2,v));k+=n}bars.push(o)}
+  let name='';try{name=decodeURIComponent(f.slice(7).join('.'))}catch(e){}name=name.trim().slice(0,24)||T('מקצב','Rhythm');
+  const p={id:'u'+Date.now(),name,B,C,div,bpm,hh:bars[0].hh,sn:bars[0].sn,bd:bars[0].bd};if(nb>1)p.bars=bars;return p}
+ function current(name){const p={name,B:dB,C:dC,div:dDiv||2,bpm:mBpm,hh:BARS[0].hh.slice(),sn:BARS[0].sn.slice(),bd:BARS[0].bd.slice()};
+  if(BARS.length>1)p.bars=BARS.map(b=>({hh:b.hh.slice(),sn:b.sn.slice(),bd:b.bd.slice()}));return p}
+ function toast(t){document.querySelectorAll('.rxtoast').forEach(e=>e.remove());const d=document.createElement('div');d.className='rxtoast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+ async function send(p){const url=HOME+'#r='+pack(p),text='🥁 '+p.name;
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'WhatsTheKey · '+p.name,text,url});return}catch(e){if(e&&e.name=='AbortError')return}}
+  try{await navigator.clipboard.writeText(url);toast(T('הלינק הועתק – הדביקו בוואטסאפ','Link copied – paste it in WhatsApp'));return}catch(e){}
+  // the browser blocked sharing and copying (e.g. inside an embedded preview): show the link so it can be copied by hand
+  sheet(`${head(T('שיתוף מקצב','Share rhythm'))}<div class="rxsave"><div class="lnk" style="flex:1;min-width:0;direction:ltr;font-size:13px;user-select:all;-webkit-user-select:all;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid var(--bd);border-radius:10px;padding:12px 10px;background:var(--bg);text-align:left">${esc(url)}</div><button type="button" class="rxnew pl" data-cp style="width:auto">${T('העתק','Copy')}</button></div>`,
+   e=>{if(!e.target.closest('[data-cp]'))return;const d=sm.querySelector('.lnk'),r=document.createRange();r.selectNodeContents(d);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch(x){}
+    e.target.closest('[data-cp]').textContent=ok?T('הועתק ✓','Copied ✓'):T('סמנו והעתיקו','Select & copy')});}
+ // small sheet used for "name the rhythm" (sender) and "you got a rhythm" (receiver)
+ let sm=null;
+ function closeSm(){if(!sm)return;document.removeEventListener('keydown',smKey,true);sm.remove();sm=null}
+ function smKey(e){if(!sm)return;if(e.key=='Escape'){e.preventDefault();e.stopPropagation();closeSm()}
+  if(e.key=='Enter'&&e.target.matches('.rxsave input')){e.preventDefault();sm.querySelector('[data-go]').click()}}
+ function sheet(html,onClick){closeSm();sm=document.createElement('div');sm.className='rxo';sm.innerHTML=`<div class="rxs sm" role="dialog" aria-modal="true" tabindex="-1">${html}</div>`;document.body.appendChild(sm);
+  sm.addEventListener('click',e=>{if(e.target===sm||e.target.closest('.rxx')){closeSm();return}onClick(e)});document.addEventListener('keydown',smKey,true)}
+ const head=t=>`<div class="rxh"><span></span><h3>${t}</h3><button type="button" class="rxx" aria-label="${T('סגור','Close')}">✕</button></div>`;
+ document.getElementById('bartb').addEventListener('click',e=>{if(e.target.closest('[data-share]'))shareNow()});
+ function shareNow(){if(cur&&!edited){send(current(cur.name));return}
+  sheet(`${head(T('שיתוף מקצב','Share rhythm'))}<div class="rxsave"><input maxlength="24" placeholder="${T('שם המקצב','Rhythm name')}" aria-label="${T('שם המקצב','Rhythm name')}" value="${cur?esc(cur.name):''}"><button type="button" class="rxnew pl" data-go style="width:auto">${T('שתף','Share')}</button></div>`,
+   e=>{if(!e.target.closest('[data-go]'))return;const inp=sm.querySelector('input'),name=inp.value.trim().slice(0,24);if(!name){inp.focus();return}closeSm();send(current(name))});
+  sm.querySelector('input').focus()}
+ const same=(a,b)=>pack(Object.assign({},a,{name:''}))===pack(Object.assign({},b,{name:''}));
+ function receive(){const h=location.hash;if(!/^#r=/.test(h))return;let p;
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  try{p=unpack(h.slice(3))}catch(e){closeSm();toast(T('הלינק של המקצב לא תקין','This rhythm link is broken'));return}
+  if(typeof curTab!=='undefined'&&curTab!==5)tab(5);if(!dOn)document.getElementById('msw').click();
+  apply(p);closeM();
+  const nb=p.bars?p.bars.length:1,bars=(p.bars||[p]).map(b=>mini(Object.assign({},p,b))).join('');
+  const saved=mine.some(m=>same(m,p));
+  sheet(`${head(T('קיבלת מקצב 🥁','You got a rhythm 🥁'))}<div class="rxnm">${esc(p.name)}</div>
+   <div class="rxmt">${meter(p)} · ${p.bpm} BPM${nb>1?' · '+nb+' '+T('תיבות','bars'):''}</div><div class="rxbars">${bars}</div>
+   <div class="rxbtns"><button type="button" class="rxnew pl" data-play>▶ ${T('נגן','Play')}</button><button type="button" class="rxnew" data-keep ${saved?'disabled':''}>${saved?T('כבר שמור ✓','Already saved ✓'):'＋ '+T('שמור במקצבים שלי','Save to my rhythms')}</button></div>`,
+   e=>{if(e.target.closest('[data-play]')){closeSm();if(!mRun)document.getElementById('mgo').click();return}
+    const k=e.target.closest('[data-keep]');if(k&&!k.disabled){mine.push(p);const ok=saveMine();cur=p;edited=false;label();k.disabled=true;k.textContent=ok?T('נשמר ✓','Saved ✓'):T('נשמר עד סגירת האפליקציה','Saved until you close the app')}});
+  sm.querySelector('[data-play]').focus({preventScroll:true})}
+ addEventListener('hashchange',receive);
+ if(document.readyState=='complete')setTimeout(receive,0);else addEventListener('load',()=>setTimeout(receive,0));
+ window.wtkShare={pack,unpack,receive,send};
 })();
 }catch(e){console.error(e)}
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.host)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}

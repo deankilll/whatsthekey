@@ -737,6 +737,8 @@ html[dir=rtl] .dbh{direction:rtl}
 @media(max-width:480px){.bartb .dbr{gap:4px;flex-wrap:nowrap}.bartb .tl{padding:0 7px;font-size:12.5px;white-space:nowrap}}
 @media(max-width:340px){.bartb .tl{padding:0 5px;font-size:11.5px}}
 .rxs.sm{max-width:420px;text-align:center}
+.rxo.smo{align-items:flex-start;padding:max(14vh,calc(env(safe-area-inset-top) + 20px)) 14px 14px}
+.rxo.smo .rxs{border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
 .rxs.sm .rxnm{font-size:20px;font-weight:700;margin:2px 0}
 .rxs.sm .rxmt{color:var(--mut);font-size:14px;margin-bottom:12px;direction:rtl;unicode-bidi:plaintext}
 .rxs.sm .rxbars{display:grid;gap:8px;padding:8px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)}
@@ -1771,7 +1773,7 @@ function menuHtml(){
  return `<div><h3>${T('שפה','Language')}</h3>${seg('lang',[['he','עברית'],['en','English']],LANG)}</div>`+
   `<div><h3>${T('מראה','Appearance')}</h3>${seg('theme',[['light','☀️ '+T('בהיר','Light')],['dark','🌙 '+T('כהה','Dark')]],th)}</div>`+
   `<div><h3>${T('צליל מטרונום','Metronome sound')}</h3><div class="sopt">${snd.map(([v,l])=>`<button type="button" data-snd="${v}" class="${v==mSnd?'on':''}" aria-pressed="${v==mSnd}"><span>${l}</span><span class="ck">✓</span></button>`).join('')}</div></div>`+
-  `<div class="credit">${T('נכתב על ידי דין קילשטיין','Written by Dean Kilstein')} · v2.0.38</div>`}
+  `<div class="credit">${T('נכתב על ידי דין קילשטיין','Written by Dean Kilstein')} · v2.0.39</div>`}
 function openMenu(){menuOpen=true;$('smenu').innerHTML=menuHtml();$('smenu').hidden=false;$('gear').setAttribute('aria-expanded','true')}
 function closeMenu(){menuOpen=false;$('smenu').hidden=true;$('gear').setAttribute('aria-expanded','false')}
 $('gear').setAttribute('aria-label',T('הגדרות','Settings'));$('gear').title=T('הגדרות','Settings');
@@ -2167,7 +2169,7 @@ try{// "Rhythms" menu for the drum machine — built-in grooves + the user's own
  function closeSm(){if(!sm)return;document.removeEventListener('keydown',smKey,true);sm.remove();sm=null}
  function smKey(e){if(!sm)return;if(e.key=='Escape'){e.preventDefault();e.stopPropagation();closeSm()}
   if(e.key=='Enter'&&e.target.matches('.rxsave input')){e.preventDefault();sm.querySelector('[data-go]').click()}}
- function sheet(html,onClick){closeSm();sm=document.createElement('div');sm.className='rxo';sm.innerHTML=`<div class="rxs sm" role="dialog" aria-modal="true" tabindex="-1">${html}</div>`;document.body.appendChild(sm);
+ function sheet(html,onClick){closeSm();sm=document.createElement('div');sm.className='rxo smo';sm.innerHTML=`<div class="rxs sm" role="dialog" aria-modal="true" tabindex="-1">${html}</div>`;document.body.appendChild(sm);
   sm.addEventListener('click',e=>{if(e.target===sm||e.target.closest('.rxx')){closeSm();return}onClick(e)});document.addEventListener('keydown',smKey,true)}
  const head=t=>`<div class="rxh"><span></span><h3>${t}</h3><button type="button" class="rxx" aria-label="${T('סגור','Close')}">✕</button></div>`;
  document.getElementById('bartb').addEventListener('click',e=>{if(e.target.closest('[data-share]'))shareNow()});

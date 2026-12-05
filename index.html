@@ -755,6 +755,18 @@ html[dir=rtl] .dbh{direction:rtl}
  /* Start and Tap stay reachable: they stick to the bottom of the screen when the page is taller than the window */
  .mm>#mgo,.mm>#mt{position:sticky;bottom:14px;z-index:5;transition:box-shadow .2s}
  .mm.stuck>#mgo,.mm.stuck>#mt{box-shadow:0 8px 24px rgba(0,0,0,.22)}}
+
+/* scoreboard */
+.qb.sbb{position:absolute;right:0;top:50%;margin-top:-16px;font-size:15px}
+.sbs{max-width:480px}
+.sbt{width:100%;border-collapse:collapse;font-size:15px;margin-top:2px}
+.sbt th{font-size:13px;font-weight:600;color:var(--mut);padding:4px 6px;border-bottom:1px solid var(--bd)}
+.sbt td{padding:8px 6px;border-bottom:1px solid var(--bd)}
+.sbt .sbdc{font-weight:700;font-size:13px;line-height:1.35;vertical-align:middle;white-space:nowrap;border-inline-end:1px solid var(--bd)}
+.sbt b{font-weight:700}.sbt .sg{color:#1f9d55}.sbt .so{color:#d97706}.sbt .sr{color:#e5383b}
+.sbn{color:var(--mut);font-size:13px}
+.sbe{color:var(--mut);padding:18px 0 8px}
+.sbsend{margin-top:16px}
 </style>
 </head>
 <body>
@@ -841,7 +853,7 @@ const JQ=['','m','m','','','m','dim'],MQ=['m','dim','','m','m','','']; // suffix
 const JR=['I','ii','iii','IV','V','vi','vii°'],MR=['i','ii°','III','iv','v','VI','VII'];
 const $=id=>document.getElementById(id);
 const EN=window.WTK_LANG=='en',PRV=`<div class="row" style="margin-top:10px"><button data-a="prove">${EN?'Prove it':'תוכיח לי'}</button></div>`;
-const QB=(n,c)=>`<button type="button" class="qb ${c||'cn'}" data-h="${n}" aria-label="${window.WTK_LANG=='en'?'About this tab':'הסבר על הלשונית'}">?</button>`;
+const QB=(n,c)=>`<button type="button" class="qb ${c||'cn'}" data-h="${n}" aria-label="${window.WTK_LANG=='en'?'About this tab':'הסבר על הלשונית'}">?</button>`+(c=='rw'&&[0,3,4].includes(+n)?`<button type="button" class="qb sbb" data-sb="1" aria-label="${window.WTK_LANG=='en'?'My progress':'ההתקדמות שלי'}">📊</button>`:'');
 const mod=n=>((n%12)+12)%12;
 function acc(d){return d==1?'#':d==-1?'b':d==2?'##':d==-2?'bb':''}
 function spell(l,pc){let d=mod(pc-NAT[l]);if(d>6)d-=12;return L[l]+acc(d)}
@@ -1045,7 +1057,7 @@ const fl=f=>f==0?'פתוח':String(f);
 const hit=(p,i)=>{const L=LV[level];return L.fret?p==seq[i]-52:L.t=='tog'?corr().includes(p):corr()[i]==p};
 function finish(){
  done=true;ok=picks.every(hit);sc.n++;
- if(ok){sc.ok++;sc.st++}else sc.st=0;
+ if(ok){sc.ok++;sc.st++}else sc.st=0;window.wtkLog&&wtkLog('n',level,ok);
 }
 function earR(){
  const L=LV[level];
@@ -1129,7 +1141,7 @@ $('ch').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.da
  else if(d.a=='nxt'){cl++;cLvl()}
  else if(d.a=='next')csc.on=true,cNew();else if(d.a=='play')cPlay();
  else if(!cdone&&(d.q||d.i!=null)){if(d.q)cpQ=d.q;if(d.i!=null)cpI=+d.i;
-  if(cpQ!=null&&(cl<3||cpI!=null)){cdone=true;cok=cpQ==cq.k&&(cl<3||cpI==cinv);csc.n++;if(cok){csc.ok++;csc.st++}else csc.st=0}
+  if(cpQ!=null&&(cl<3||cpI!=null)){cdone=true;cok=cpQ==cq.k&&(cl<3||cpI==cinv);csc.n++;if(cok){csc.ok++;csc.st++}else csc.st=0;window.wtkLog&&wtkLog('c',cl,cok)}
   cR()}};
 cR();
 // ---- progressions ----
@@ -1326,7 +1338,7 @@ $('pr').onclick=e=>{if(justDragged){justDragged=false;return}
  else if(d.a=='all')pPlay(true);else if(d.a=='ch')pPlay(false);
  else if(d.a=='undo'){if(!pdone){const k=pp.map(x=>x!==null).lastIndexOf(true);if(k>=0)pp[k]=null;pR()}}
  else if(d.d&&!pdone){{const k=pp.indexOf(null);if(k>=0)pp[k]=d.d}
-  if(pl!=0&&pp.every(x=>x!==null)){pdone=true;pok=pp.every((l,i)=>pSame(l,pch[i][0]));psc.n++;if(pok){psc.ok++;psc.st++}else psc.st=0;p5st=pl==5?(pok?p5st+1:0):0}pR()}};
+  if(pl!=0&&pp.every(x=>x!==null)){pdone=true;pok=pp.every((l,i)=>pSame(l,pch[i][0]));psc.n++;if(pok){psc.ok++;psc.st++}else psc.st=0;window.wtkLog&&wtkLog('p',pl+(pmin?'m':''),pok);p5st=pl==5?(pok?p5st+1:0):0}pR()}};
 pR();
 // ---- iOS: play through the silent switch ----
 function iosAudioFix(){
@@ -1622,7 +1634,7 @@ function dropInto(arr,n,d,i){
  else if(i!=null)arr[i]=d.val;
 }
 dragInit($('ear'),()=>done,el=>+el.dataset.p,(d,i)=>{dropInto(picks,LV[level].n,d,i);if(picks.every(x=>x!==null))finish();earR()});
-dragInit($('pr'),()=>pdone,el=>el.dataset.d,(d,i)=>{dropInto(pp,4,d,i);if(pl!=0&&pp.every(x=>x!==null)){pdone=true;pok=pp.every((l,k)=>pSame(l,pch[k][0]));psc.n++;if(pok){psc.ok++;psc.st++}else psc.st=0;p5st=pl==5?(pok?p5st+1:0):0}pR()});
+dragInit($('pr'),()=>pdone,el=>el.dataset.d,(d,i)=>{dropInto(pp,4,d,i);if(pl!=0&&pp.every(x=>x!==null)){pdone=true;pok=pp.every((l,k)=>pSame(l,pch[k][0]));psc.n++;if(pok){psc.ok++;psc.st++}else psc.st=0;window.wtkLog&&wtkLog('p',pl+(pmin?'m':''),pok);p5st=pl==5?(pok?p5st+1:0):0}pR()});
 // ---- add to home screen suggestion (first visit, mobile) ----
 (function(){
  try{if(localStorage.getItem('wtk_a2hs'))return}catch(e){}
@@ -1791,7 +1803,7 @@ function menuHtml(){
  return `<div><h3>${T('שפה','Language')}</h3>${seg('lang',[['he','עברית'],['en','English']],LANG)}</div>`+
   `<div><h3>${T('מראה','Appearance')}</h3>${seg('theme',[['light','☀️ '+T('בהיר','Light')],['dark','🌙 '+T('כהה','Dark')]],th)}</div>`+
   `<div><h3>${T('צליל מטרונום','Metronome sound')}</h3><div class="sopt">${snd.map(([v,l])=>`<button type="button" data-snd="${v}" class="${v==mSnd?'on':''}" aria-pressed="${v==mSnd}"><span>${l}</span><span class="ck">✓</span></button>`).join('')}</div></div>`+
-  `<div class="credit">${T('נכתב על ידי דין קילשטיין','Written by Dean Kilstein')} · v2.0.40</div>`}
+  `<div class="credit">${T('נכתב על ידי דין קילשטיין','Written by Dean Kilstein')} · v2.0.42</div>`}
 function openMenu(){menuOpen=true;$('smenu').innerHTML=menuHtml();$('smenu').hidden=false;$('gear').setAttribute('aria-expanded','true')}
 function closeMenu(){menuOpen=false;$('smenu').hidden=true;$('gear').setAttribute('aria-expanded','false')}
 $('gear').setAttribute('aria-label',T('הגדרות','Settings'));$('gear').title=T('הגדרות','Settings');
@@ -2214,6 +2226,67 @@ try{// "Rhythms" menu for the drum machine — built-in grooves + the user's own
  window.wtkShare={pack,unpack,receive,send};
 })();
 }catch(e){console.error(e)}
+</script>
+<script>
+// ===== ear-training scoreboard: results per day / exercise / level, kept on this device; can be sent to the teacher as a link =====
+try{(function(){
+ const EN=window.WTK_LANG=='en',T=(h,e)=>EN?e:h,KEY='wtk_score',NKEY='wtk_sname';
+ const HOME='https://deankilll.github.io/whatsthekey/';
+ const ld=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
+ let mem=ld();
+ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+ window.wtkLog=function(ex,lv,ok){const k=today()+'|'+ex+'|'+lv,r=mem[k]||[0,0];r[1]++;if(ok)r[0]++;mem[k]=r;try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}};
+ const EXN={n:T('תווים','Notes'),c:T('אקורדים','Chords'),p:T('מהלכים','Progressions')},EXO={n:0,c:1,p:2};
+ const lvName=(ex,lv)=>{lv=String(lv);const m=lv.endsWith('m'),n=parseInt(lv);
+  if(ex=='n'&&n==0)return T('מתחילים','Beginner');return T('רמה ','Level ')+n+(m?' · '+T('מינור','minor'):'')};
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const DAYS=EN?['Sun','Mon','Tue','Wed','Thu','Fri','Sat']:['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+ const dLab=s=>{const [y,m,d]=s.split('-').map(Number),dt=new Date(y,m-1,d);return (s==today()?T('היום','Today'):DAYS[dt.getDay()])+'<br>'+d+'.'+m+'.'+String(y).slice(2)};
+ function table(data){const keys=Object.keys(data);if(!keys.length)return `<div class="sbe">${T('עוד אין תוצאות. התחילו להתאמן 💪','No results yet. Start practicing 💪')}</div>`;
+  const by={};keys.forEach(k=>{const [d,ex,lv]=k.split('|');(by[d]=by[d]||[]).push({ex,lv,ok:data[k][0],n:data[k][1]})});
+  let h=`<table class="sbt"><thead><tr><th>${T('תאריך','Date')}</th><th>${T('תרגיל','Exercise')}</th><th>${T('רמה','Level')}</th><th>${T('הצלחה','Score')}</th></tr></thead>`;
+  Object.keys(by).sort().reverse().forEach(d=>{h+='<tbody>';
+   by[d].sort((a,b)=>EXO[a.ex]-EXO[b.ex]||parseInt(a.lv)-parseInt(b.lv)||String(a.lv).localeCompare(String(b.lv))).forEach((r,i,a)=>{const p=Math.round(100*r.ok/r.n),c=p>=80?'sg':p>=50?'so':'sr';
+    h+=`<tr>${i?'':`<td class="sbdc" rowspan="${a.length}">${dLab(d)}</td>`}<td>${EXN[r.ex]||''}</td><td>${lvName(r.ex,r.lv)}</td><td><b class="${c}">${p}%</b> <span class="sbn"><bdi dir="ltr">${r.ok}/${r.n}</bdi></span></td></tr>`});h+='</tbody>'});
+  return h+'</table>'}
+ // --- link packing: name + one short token per row ---
+ function pack(name,data){const rows=Object.keys(data).sort().reverse().slice(0,400).map(k=>{const [d,ex,lv]=k.split('|'),[y,m,dd]=d.split('-').map(Number);
+   return Math.round(Date.UTC(y,m-1,dd)/864e5).toString(36)+'-'+ex+lv+'-'+data[k][0].toString(36)+'-'+data[k][1].toString(36)});
+  return '1.'+encodeURIComponent(name)+'.'+rows.join(',')}
+ function unpack(s){const i=s.indexOf('.'),j=s.indexOf('.',i+1);if(s.slice(0,i)!=='1'||j<0)throw 0;
+  let name='';try{name=decodeURIComponent(s.slice(i+1,j))}catch(e){}const data={};
+  s.slice(j+1).split(',').filter(Boolean).forEach(t=>{const f=t.split('-');if(f.length!=4)throw 0;const day=parseInt(f[0],36),ex=f[1][0],lv=f[1].slice(1),ok=parseInt(f[2],36),n=parseInt(f[3],36);
+   if(!EXN[ex]||!/^\dm?$/.test(lv)||!(n>0)||!(ok>=0)||ok>n||!(day>0))throw 0;
+   const dt=new Date(day*864e5),d=dt.getUTCFullYear()+'-'+String(dt.getUTCMonth()+1).padStart(2,'0')+'-'+String(dt.getUTCDate()).padStart(2,'0');data[d+'|'+ex+'|'+lv]=[ok,n]});
+  return{name:name.trim().slice(0,30),data}}
+ // --- sheet (same look as the rhythm windows) ---
+ let sm=null;const key=e=>{if(e.key=='Escape'){e.preventDefault();close()}if(e.key=='Enter'&&e.target.matches('.rxsave input')){e.preventDefault();sm.querySelector('[data-go]').click()}};
+ function close(){if(!sm)return;document.removeEventListener('keydown',key,true);sm.remove();sm=null}
+ function sheet(title,body,onClick){close();sm=document.createElement('div');sm.className='rxo smo';
+  sm.innerHTML=`<div class="rxs sm sbs" role="dialog" aria-modal="true" tabindex="-1"><div class="rxh"><span></span><h3>${title}</h3><button type="button" class="rxx" aria-label="${T('סגור','Close')}">✕</button></div>${body}</div>`;
+  document.body.appendChild(sm);sm.addEventListener('click',e=>{if(e.target===sm||e.target.closest('.rxx')){close();return}onClick&&onClick(e)});document.addEventListener('keydown',key,true)}
+ function toast(t){document.querySelectorAll('.rxtoast').forEach(e=>e.remove());const d=document.createElement('div');d.className='rxtoast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+ function open(){mem=ld();const has=Object.keys(mem).length;
+  sheet('📊 '+T('ההתקדמות שלי','My progress'),table(mem)+(has?`<button type="button" class="rxnew pl sbsend" data-send>📤 ${T('שלח למורה','Send to teacher')}</button>`:''),e=>{if(e.target.closest('[data-send]'))askName()})}
+ function askName(){let nm='';try{nm=localStorage.getItem(NKEY)||''}catch(e){}
+  sheet('📤 '+T('שלח למורה','Send to teacher'),`<div class="rxsave"><input maxlength="30" placeholder="${T('השם שלך','Your name')}" aria-label="${T('השם שלך','Your name')}" value="${esc(nm)}"><button type="button" class="rxnew pl" data-go style="width:auto">${T('שלח','Send')}</button></div>`,
+   e=>{if(!e.target.closest('[data-go]'))return;const inp=sm.querySelector('input'),name=inp.value.trim().slice(0,30);if(!name){inp.focus();return}
+    try{localStorage.setItem(NKEY,name)}catch(x){}close();send(name)});
+  sm.querySelector('input').focus()}
+ async function send(name){const url=HOME+'#s='+pack(name,mem),text='📊 '+T('ההתקדמות של ','Progress of ')+name;
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'WhatsTheKey',text,url});return}catch(e){if(e&&e.name=='AbortError')return}}
+  try{await navigator.clipboard.writeText(url);toast(T('הלינק הועתק – הדביקו בוואטסאפ','Link copied – paste it in WhatsApp'));return}catch(e){}
+  sheet('📤 '+T('שלח למורה','Send to teacher'),`<div class="rxsave"><div class="lnk" style="flex:1;min-width:0;direction:ltr;font-size:13px;user-select:all;-webkit-user-select:all;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid var(--bd);border-radius:10px;padding:12px 10px;background:var(--bg);text-align:left">${esc(url)}</div><button type="button" class="rxnew pl" data-cp style="width:auto">${T('העתק','Copy')}</button></div>`,
+   e=>{if(!e.target.closest('[data-cp]'))return;const d=sm.querySelector('.lnk'),r=document.createRange();r.selectNodeContents(d);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch(x){}
+    e.target.closest('[data-cp]').textContent=ok?T('הועתק ✓','Copied ✓'):T('סמנו והעתיקו','Select & copy')})}
+ function receive(){const h=location.hash;if(!/^#s=/.test(h))return;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  let r;try{r=unpack(h.slice(3))}catch(e){toast(T('הלינק של ההתקדמות לא תקין','This progress link is broken'));return}
+  sheet('📊 '+(r.name?T('ההתקדמות של ','Progress of ')+esc(r.name):T('התקדמות','Progress')),table(r.data))}
+ document.addEventListener('click',e=>{if(e.target.closest('[data-sb]')){e.preventDefault();e.stopPropagation();open()}},true);
+ addEventListener('hashchange',receive);
+ if(document.readyState=='complete')setTimeout(receive,0);else addEventListener('load',()=>setTimeout(receive,0));
+ window.wtkScore={open,pack,unpack,receive,get data(){return mem}};
+})()}catch(e){console.error(e)}
 </script>
 
 

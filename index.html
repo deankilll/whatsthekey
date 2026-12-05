@@ -14,11 +14,6 @@ var d=document.documentElement;d.lang=L;d.dir=L=='he'?'rtl':'ltr';if(T=='light'|
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="WhatsTheKey">
-<meta name="description" content="פיתוח שמיעה ותאוריה למוזיקאים: תווים, אקורדים, מהלכים, סולמות, מטרונום, מכונת תופים וטיונר.">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){
@@ -747,6 +742,19 @@ html[dir=rtl] .dbh{direction:rtl}
 .rxs.sm .rxbtns .pl{background:#c54a0a;color:#fff;border-style:solid}
 .rxs.sm .rxsave{margin-top:4px}.rxs.sm .rxsave input{flex:1;min-width:0}
 .rxtoast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:90;background:var(--tx);color:var(--card);padding:10px 16px;border-radius:10px;font-size:14px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+
+/* count-in switch above Start + count shown on the Start button */
+.ciw{display:flex;justify-content:center;align-items:center;font-size:14px;font-weight:600;margin:-2px 0 -4px}
+.ciw[hidden]{display:none}
+.ciw label{display:inline-flex;align-items:center;cursor:pointer}
+#mgo .cn{opacity:.45;font-weight:700}#mgo .cn.now{opacity:1;font-size:1.3em}
+@media(max-width:899px){.mm>.ciw{order:2}}
+@media(min-width:900px){.mm.ci{grid-template-areas:"a t" "a v" "c v" "g k";grid-template-rows:auto 1fr auto auto}
+ .mm.ci.multi{grid-template-areas:"a a" "t v" "c v" "g k";grid-template-rows:auto auto auto auto}
+ .mm>.ciw{grid-area:c;margin:0}
+ /* Start and Tap stay reachable: they stick to the bottom of the screen when the page is taller than the window */
+ .mm>#mgo,.mm>#mt{position:sticky;bottom:14px;z-index:5;transition:box-shadow .2s}
+ .mm.stuck>#mgo,.mm.stuck>#mt{box-shadow:0 8px 24px rgba(0,0,0,.22)}}
 </style>
 </head>
 <body>
@@ -791,6 +799,7 @@ html[dir=rtl] .dbh{direction:rtl}
     </div></div>
    </div>
   </div>
+  <div id="ciw" class="ciw" hidden><label><input type="checkbox" id="ci"> ספירה לפני</label></div>
   <button id="mgo" class="on">התחל</button>
   <button id="mt" class="tap">הקש</button>
   
@@ -1384,10 +1393,19 @@ function mSched(){
 window.wtkWake=(function(){let lk=null,busy=false;const need=()=>(typeof mRun!='undefined'&&mRun)||!!document.querySelector('.tnc');
  async function sync(){if(busy)return;busy=true;try{if(need()&&!document.hidden){if(!lk&&navigator.wakeLock){lk=await navigator.wakeLock.request('screen');lk.addEventListener('release',()=>{lk=null})}}else if(lk){const l=lk;lk=null;await l.release()}}catch(e){lk=null}busy=false}
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});return sync})();
+let mTok=0;
 async function mStart(){if(mBusy)return;iosAudioFix();mBusy=true;try{mAc=mAc||new (window.AudioContext||window.webkitAudioContext)();await mAc.resume();if(!mBuf)await mMake()}catch(e){mBusy=false;return}
  if(dOn&&!dBuf){try{await dLoad()}catch(e){}}
- mBusy=false;mRun=true;mBeat=0;mNext=mAc.currentTime+0.06;dStep=0;dPB=dLoop?dBar:0;dNext=mNext;mSched();mTimer=setInterval(mSched,25);$('mgo').textContent='עצור';wtkWake()}
-function mStop(){mRun=false;clearInterval(mTimer);try{wtkWake()}catch(e){}dSilence();$('mgo').textContent='התחל';mFlash(-1);dFlash(-1)}
+ mBusy=false;mRun=true;mBeat=0;mNext=mAc.currentTime+0.06;dStep=0;dPB=dLoop?dBar:0;dNext=mNext;
+ const tok=++mTok;let ciEnd=0;
+ if(dOn&&$('ci').checked){const beat=60/mBpm/(dB==6?4:dC)*(dN/dB);
+  for(let k=0;k<dB;k++){const t=mNext+k*beat;mClick(t,k==0,1);
+   setTimeout(()=>{if(mRun&&tok==mTok)$('mgo').innerHTML=Array.from({length:dB},(_,j)=>`<span class="cn${j==k?' now':''}">${j+1}</span>`).join(' · ')},Math.max(0,(t-mAc.currentTime)*1000))}
+  dNext=mNext+dB*beat;ciEnd=dNext}
+ mSched();mTimer=setInterval(mSched,25);
+ if(ciEnd)setTimeout(()=>{if(mRun&&tok==mTok)$('mgo').textContent='עצור'},Math.max(0,(ciEnd-mAc.currentTime)*1000));else $('mgo').textContent='עצור';
+ wtkWake()}
+function mStop(){mRun=false;mTok++;clearInterval(mTimer);try{wtkWake()}catch(e){}dSilence();$('mgo').textContent='התחל';mFlash(-1);dFlash(-1)}
 function rPaint(r){if(r)r.style.setProperty('--p',((r.value-r.min)/(r.max-r.min)*100)+'%')}
 function mSet(v){mBpm=Math.max(30,Math.min(240,Math.round(v)||120));$('mb').value=mBpm;$('ms').value=mBpm;rPaint($('ms'))}
 $('mgo').onclick=()=>mRun?mStop():mStart();
@@ -1470,7 +1488,7 @@ function dSetDiv(n){if(dB==6&&n==3)n=2;dDiv=n;const setHH=f=>BARS.forEach(p=>{p.
 let dOn=false,metSub=1,metBeats=4;
 function dSetMode(on){if(mRun)mStop();
  if(on&&!dOn){metSub=mSubN;metBeats=mBeats;mSubN=1;mBeats=dB}else if(!on&&dOn){mSubN=metSub;mBeats=metBeats}
- dOn=on;document.querySelectorAll('#mbu [data-m]').forEach(e=>e.classList.toggle('off',e.dataset.m!=(on?'drum':'met')));
+ dOn=on;$('ciw').hidden=!on;document.querySelector('#p5 .mm').classList.toggle('ci',on);document.querySelectorAll('#mbu [data-m]').forEach(e=>e.classList.toggle('off',e.dataset.m!=(on?'drum':'met')));
  $('msw').classList.toggle('on',on);$('msw').setAttribute('aria-checked',on);$('swl0').classList.toggle('on',!on);$('swl1').classList.toggle('on',on);mDots()}
 dBuild();dSync();hdR();
 addEventListener('resize',()=>{if(dMplNow()!=dMpl){dBuild();dSync()}});
@@ -1655,7 +1673,7 @@ const PH=[
 // metronome / drum machine
 ['מעבר בין מטרונום למכונת תופים','Switch between metronome and drum machine'],['מכונת תופים','Drum Machine'],
 ['חלוקה','Division'],['הדגשת פעימה ראשונה','Accent first beat'],['אפס','Reset'],['נקה','Clear'],
-['פעמות בתיבה','Beats per bar'],['התחל','Start'],['עצור','Stop'],['קצב','Tempo'],['הקש','Tap'],['עוצמת קול','Volume'],['כבוי','Off'],
+['פעמות בתיבה','Beats per bar'],['התחל','Start'],['עצור','Stop'],['ספירה לפני','Count-in'],['קצב','Tempo'],['הקש','Tap'],['עוצמת קול','Volume'],['כבוי','Off'],
 ['רווח: התחל/עצור · ↑↓: קצב · ←→: עוצמה','Space: start/stop · ↑↓: tempo · ←→: volume'],
 ['רבעים','Quarters'],['שמיניות','Eighths'],['טריולות','Triplets'],['שש עשריות','Sixteenths'],['סקסטולות','Sextuplets'],['בחר','Select'],
 // scale from chords
@@ -1773,7 +1791,7 @@ function menuHtml(){
  return `<div><h3>${T('שפה','Language')}</h3>${seg('lang',[['he','עברית'],['en','English']],LANG)}</div>`+
   `<div><h3>${T('מראה','Appearance')}</h3>${seg('theme',[['light','☀️ '+T('בהיר','Light')],['dark','🌙 '+T('כהה','Dark')]],th)}</div>`+
   `<div><h3>${T('צליל מטרונום','Metronome sound')}</h3><div class="sopt">${snd.map(([v,l])=>`<button type="button" data-snd="${v}" class="${v==mSnd?'on':''}" aria-pressed="${v==mSnd}"><span>${l}</span><span class="ck">✓</span></button>`).join('')}</div></div>`+
-  `<div class="credit">${T('נכתב על ידי דין קילשטיין','Written by Dean Kilstein')} · v2.0.39</div>`}
+  `<div class="credit">${T('נכתב על ידי דין קילשטיין','Written by Dean Kilstein')} · v2.0.40</div>`}
 function openMenu(){menuOpen=true;$('smenu').innerHTML=menuHtml();$('smenu').hidden=false;$('gear').setAttribute('aria-expanded','true')}
 function closeMenu(){menuOpen=false;$('smenu').hidden=true;$('gear').setAttribute('aria-expanded','false')}
 $('gear').setAttribute('aria-label',T('הגדרות','Settings'));$('gear').title=T('הגדרות','Settings');
@@ -2196,8 +2214,13 @@ try{// "Rhythms" menu for the drum machine — built-in grooves + the user's own
  window.wtkShare={pack,unpack,receive,send};
 })();
 }catch(e){console.error(e)}
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.host)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
 
+
+<script>(function(){const c=document.getElementById('ci');try{c.checked=localStorage.getItem('wtk_countin')=='1'}catch(e){}
+ c.addEventListener('change',()=>{try{localStorage.setItem('wtk_countin',c.checked?'1':'0')}catch(e){}});
+ const mm=document.querySelector('#p5 .mm');const upd=()=>{const r=mm.getBoundingClientRect();mm.classList.toggle('stuck',r.bottom>innerHeight+2&&r.top<innerHeight)};
+ addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new ResizeObserver(upd).observe(mm)})();if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.host)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
 </body>
 </html>

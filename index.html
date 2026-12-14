@@ -1806,7 +1806,7 @@ function menuHtml(){
   `<div><h3>${T('מראה','Appearance')}</h3>${seg('theme',[['light','☀️ '+T('בהיר','Light')],['dark','🌙 '+T('כהה','Dark')]],th)}</div>`+
   `<div><h3>${T('צליל מטרונום','Metronome sound')}</h3><div class="sopt">${snd.map(([v,l])=>`<button type="button" data-snd="${v}" class="${v==mSnd?'on':''}" aria-pressed="${v==mSnd}"><span>${l}</span><span class="ck">✓</span></button>`).join('')}</div></div>`+
   (hasKey()?`<div><h3>${T('מפתח API','API key')}</h3><div class="sopt"><button type="button" data-delkey="1"><span>${T('מחק את מפתח ה-API','Delete the API key')}</span></button></div></div>`:'')+
-  `<div class="credit">${T('נכתב על ידי דין קילשטיין','Written by Dean Kilstein')} · v2.0.45</div>`}
+  `<div class="credit">${T('נכתב על ידי דין קילשטיין','Written by Dean Kilstein')} · v2.0.46</div>`}
 function hasKey(){try{return !!localStorage.getItem('wtk_key')}catch(e){return false}}
 function openMenu(){menuOpen=true;$('smenu').innerHTML=menuHtml();$('smenu').hidden=false;$('gear').setAttribute('aria-expanded','true')}
 function closeMenu(){menuOpen=false;$('smenu').hidden=true;$('gear').setAttribute('aria-expanded','false')}
@@ -2215,7 +2215,7 @@ try{// "Rhythms" menu for the drum machine — built-in grooves + the user's own
    e=>{if(!e.target.closest('[data-go]'))return;const inp=sm.querySelector('input'),name=inp.value.trim().slice(0,24);if(!name){inp.focus();return}closeSm();send(current(name))});
   sm.querySelector('input').focus()}
  const same=(a,b)=>pack(Object.assign({},a,{name:''}))===pack(Object.assign({},b,{name:''}));
- function receive(){const h=location.hash;if(!/^#r=/.test(h))return;let p;
+ function receive(){const h=location.hash.replace(/&t=[a-z]+$/,'');if(!/^#r=/.test(h))return;let p;
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   try{p=unpack(h.slice(3))}catch(e){closeSm();toast(T('הלינק של המקצב לא תקין','This rhythm link is broken'));return}
   if(typeof curTab!=='undefined'&&curTab!==5)tab(5);if(!dOn)document.getElementById('msw').click();
@@ -2302,5 +2302,47 @@ try{(function(){
  const mm=document.querySelector('#p5 .mm');const upd=()=>{const r=mm.getBoundingClientRect();mm.classList.toggle('stuck',r.bottom>innerHeight+2&&r.top<innerHeight)};
  addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new ResizeObserver(upd).observe(mm)})();if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.host)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
+<script>
+// ---- links from the student page (v2.0.46): #m=70  #r=…  #tune=dropd  and &t=<tuning> ----
+(function(){
+ const EN=()=>window.WTK_LANG=='en',T=(h,e)=>EN()?e:h;
+ const NAME={std:['סטנדרטי','Standard'],dropd:['Drop D','Drop D'],half:['חצי טון למטה','½ Step Down'],dropcs:['Drop C♯','Drop C♯'],whole:['טון למטה','1 Step Down'],dropc:['Drop C','Drop C'],chrom:['כרומטי','Chromatic']};
+ const tn=k=>NAME[k][EN()?1:0];
+ function tuner(k){try{localStorage.setItem('wtk_tinst','g6');localStorage.setItem('wtk_tune_g6',k)}catch(e){}const b=document.getElementById('tnb');b&&b.click()}
+ function ask(title,go,goLabel){
+  document.querySelectorAll('.spdlg').forEach(e=>e.remove());
+  const o=document.createElement('div');o.className='dlgb spdlg';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+  const c=document.createElement('div');c.className='dlgc';
+  c.innerHTML=`<b style="font-size:20px">${title}</b>`;
+  const r=document.createElement('div');r.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:10px';
+  const done=()=>{document.removeEventListener('keydown',kd);o.remove()},kd=e=>{if(e.key=='Escape')done()};
+  const b1=document.createElement('button');b1.type='button';b1.textContent=goLabel;b1.className='spgo';b1.onclick=()=>{done();go()};
+  const b2=document.createElement('button');b2.type='button';b2.textContent=T('אחר כך','Later');b2.onclick=done;
+  r.append(b1,b2);c.appendChild(r);o.appendChild(c);o.addEventListener('click',e=>{if(e.target===o)done()});
+  document.addEventListener('keydown',kd);document.body.appendChild(o);b1.focus();
+ }
+ function handle(h){
+  const t=(h.match(/[#&]t=([a-z]+)/)||[])[1],tOk=t&&NAME[t]&&t!=='std'&&t!=='chrom';
+  let m;
+  if(m=h.match(/^#m=(\d{2,3})/)){
+   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+   if(typeof curTab!=='undefined'&&curTab!==5)tab(5);
+   if(dOn)dSetMode(false);if(mRun)mStop();mSet(+m[1]);
+  }else if(m=h.match(/^#tune=([a-z]+)/)){
+   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+   const k=NAME[m[1]]?m[1]:'std';
+   ask(T('טיונר · ','Tuner · ')+tn(k),()=>tuner(k),T('פתיחת הטיונר','Open tuner'));return;
+  }else if(!/^#r=/.test(h))return;
+  if(!tOk)return;
+  const show=()=>ask(T('השיר בכיוון ','This song is in ')+tn(t),()=>tuner(t),T('לכוון','Tune'));
+  // a received rhythm opens its own window first: ask about the tuning after it closes
+  let n=0;const wait=()=>{if(document.querySelector('.rxo.smo')&&n++<1200)setTimeout(wait,250);else show()};setTimeout(wait,120);
+ }
+ addEventListener('hashchange',e=>handle(new URL(e.newURL).hash));
+ const h0=location.hash;
+ if(/^#(m|tune|r)=/.test(h0)){if(document.readyState=='complete')setTimeout(()=>handle(h0),0);else addEventListener('load',()=>setTimeout(()=>handle(h0),30))}
+})();
+</script>
+<style>.spgo{background:#c54a0a!important;color:#fff!important;border-color:#c54a0a!important;font-weight:700}</style>
 </body>
 </html>

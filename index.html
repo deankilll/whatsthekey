@@ -816,8 +816,8 @@ html[dir=rtl] .dbh{direction:rtl}
   <button id="mt" class="tap">הקש</button>
   
   <div class="mf mtc"><div class="mh">קצב</div>
-  <div class="bpmrow"><button id="mbm" class="pm" type="button" aria-label="הורד קצב ב-1">−</button><input id="mb" type="number" inputmode="numeric" min="30" max="240" value="120"><span>BPM</span><button id="mbp" class="pm" type="button" aria-label="העלה קצב ב-1">+</button></div>
-  <div class="vs"><div class="vw"><input id="ms" type="range" min="30" max="240" value="120"></div><div class="vt" id="vt"></div></div>
+  <div class="bpmrow"><button id="mbm" class="pm" type="button" aria-label="הורד קצב ב-1">−</button><input id="mb" type="number" inputmode="numeric" min="30" max="350" value="120"><span>BPM</span><button id="mbp" class="pm" type="button" aria-label="העלה קצב ב-1">+</button></div>
+  <div class="vs"><div class="vw"><input id="ms" type="range" min="30" max="350" value="120"></div><div class="vt" id="vt"></div></div>
 
  </div>
   <div class="mf"><div class="mh">עוצמת קול</div><div class="sl"><input id="mv" type="range" min="0" max="100" value="100"><div class="tk"><span>כבוי</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div></div></div>
@@ -1421,7 +1421,7 @@ async function mStart(){if(mBusy)return;iosAudioFix();mBusy=true;try{mAc=mAc||ne
  wtkWake()}
 function mStop(){mRun=false;mTok++;clearInterval(mTimer);try{wtkWake()}catch(e){}dSilence();$('mgo').textContent='התחל';mFlash(-1);dFlash(-1)}
 function rPaint(r){if(r)r.style.setProperty('--p',((r.value-r.min)/(r.max-r.min)*100)+'%')}
-function mSet(v){mBpm=Math.max(30,Math.min(240,Math.round(v)||120));$('mb').value=mBpm;$('ms').value=mBpm;rPaint($('ms'))}
+function mSet(v){mBpm=Math.max(30,Math.min(350,Math.round(v)||120));$('mb').value=mBpm;$('ms').value=mBpm;rPaint($('ms'))}
 $('mgo').onclick=()=>mRun?mStop():mStart();
 $('mb').onchange=()=>mSet(+$('mb').value);
 $('ms').oninput=()=>mSet(+$('ms').value);
@@ -1435,7 +1435,7 @@ $('mv').oninput=()=>{mVol=+$('mv').value/100;rPaint($('mv'))};rPaint($('ms'));rP
  b.addEventListener('click',e=>e.preventDefault())});
 $('mt').onclick=()=>{const n=Date.now();if(mTaps.length&&n-mTaps[mTaps.length-1]>2500)mTaps=[];mTaps.push(n);mTaps=mTaps.slice(-6);
  if(mTaps.length>1)mSet(60000/((mTaps[mTaps.length-1]-mTaps[0])/(mTaps.length-1)))};
-$('vt').innerHTML=[30,60,90,120,150,180,210,240].map(v=>`<span style="--p:${(v-30)/210}">${v}</span>`).join('');
+$('vt').innerHTML=[30,100,150,200,250,300,350].map(v=>`<span style="--p:${(v-30)/320}">${v}</span>`).join('');
 mDots();
 // ---- drum sequencer (visual only) ----
 const mkR=n=>({hh:Array(n).fill(0),sn:Array(n).fill(0),bd:Array(n).fill(0)});
@@ -1806,7 +1806,7 @@ function menuHtml(){
   `<div><h3>${T('מראה','Appearance')}</h3>${seg('theme',[['light','☀️ '+T('בהיר','Light')],['dark','🌙 '+T('כהה','Dark')]],th)}</div>`+
   `<div><h3>${T('צליל מטרונום','Metronome sound')}</h3><div class="sopt">${snd.map(([v,l])=>`<button type="button" data-snd="${v}" class="${v==mSnd?'on':''}" aria-pressed="${v==mSnd}"><span>${l}</span><span class="ck">✓</span></button>`).join('')}</div></div>`+
   (hasKey()?`<div><h3>${T('מפתח API','API key')}</h3><div class="sopt"><button type="button" data-delkey="1"><span>${T('מחק את מפתח ה-API','Delete the API key')}</span></button></div></div>`:'')+
-  `<div class="credit">${T('נכתב על ידי דין קילשטיין','Written by Dean Kilstein')} · v2.0.46</div>`}
+  `<div class="credit">${T('נכתב על ידי דין קילשטיין','Written by Dean Kilstein')} · v2.0.47</div>`}
 function hasKey(){try{return !!localStorage.getItem('wtk_key')}catch(e){return false}}
 function openMenu(){menuOpen=true;$('smenu').innerHTML=menuHtml();$('smenu').hidden=false;$('gear').setAttribute('aria-expanded','true')}
 function closeMenu(){menuOpen=false;$('smenu').hidden=true;$('gear').setAttribute('aria-expanded','false')}
@@ -2303,7 +2303,7 @@ try{(function(){
  addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new ResizeObserver(upd).observe(mm)})();if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.host)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
 <script>
-// ---- links from the student page (v2.0.46): #m=70  #r=…  #tune=dropd  and &t=<tuning> ----
+// ---- links from the student page (v2.0.47): #m=70  #r=…  #tune=dropd  and &t=<tuning> ----
 (function(){
  const EN=()=>window.WTK_LANG=='en',T=(h,e)=>EN()?e:h;
  const NAME={std:['סטנדרטי','Standard'],dropd:['Drop D','Drop D'],half:['חצי טון למטה','½ Step Down'],dropcs:['Drop C♯','Drop C♯'],whole:['טון למטה','1 Step Down'],dropc:['Drop C','Drop C'],chrom:['כרומטי','Chromatic']};

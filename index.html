@@ -1808,7 +1808,7 @@ function menuHtml(){
   `<div><h3>${T('מראה','Appearance')}</h3>${seg('theme',[['light','☀️ '+T('בהיר','Light')],['dark','🌙 '+T('כהה','Dark')]],th)}</div>`+
   `<div><h3>${T('צליל מטרונום','Metronome sound')}</h3><div class="sopt">${snd.map(([v,l])=>`<button type="button" data-snd="${v}" class="${v==mSnd?'on':''}" aria-pressed="${v==mSnd}"><span>${l}</span><span class="ck">✓</span></button>`).join('')}</div></div>`+
   (hasKey()?`<div><h3>${T('מפתח API','API key')}</h3><div class="sopt"><button type="button" data-delkey="1"><span>${T('מחק את מפתח ה-API','Delete the API key')}</span></button></div></div>`:'')+
-  `<div class="credit">${T('נכתב על ידי דין קילשטיין','Written by Dean Kilstein')} · v2.0.48</div>`}
+  `<div class="credit">${T('נכתב על ידי דין קילשטיין','Written by Dean Kilstein')} · v2.0.49</div>`}
 function hasKey(){try{return !!localStorage.getItem('wtk_key')}catch(e){return false}}
 function openMenu(){menuOpen=true;$('smenu').innerHTML=menuHtml();$('smenu').hidden=false;$('gear').setAttribute('aria-expanded','true')}
 function closeMenu(){menuOpen=false;$('smenu').hidden=true;$('gear').setAttribute('aria-expanded','false')}
@@ -2305,7 +2305,7 @@ try{(function(){
  addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);new ResizeObserver(upd).observe(mm)})();if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.host)){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 </script>
 <script>
-// ---- links from the student page (v2.0.47; v2.0.48: ?lang=he|en sets the language without saving it): #m=70  #r=…  #tune=dropd  and &t=<tuning> ----
+// ---- links from the student page (v2.0.47; v2.0.49: ?tuner=1 shows only the tuner; v2.0.48: ?lang=he|en sets the language without saving it): #m=70  #r=…  #tune=dropd  and &t=<tuning> ----
 (function(){
  const EN=()=>window.WTK_LANG=='en',T=(h,e)=>EN()?e:h;
  const NAME={std:['סטנדרטי','Standard'],dropd:['Drop D','Drop D'],half:['חצי טון למטה','½ Step Down'],dropcs:['Drop C♯','Drop C♯'],whole:['טון למטה','1 Step Down'],dropc:['Drop C','Drop C'],chrom:['כרומטי','Chromatic']};
@@ -2346,5 +2346,20 @@ try{(function(){
 })();
 </script>
 <style>.spgo{background:#c54a0a!important;color:#fff!important;border-color:#c54a0a!important;font-weight:700}</style>
+<style>
+/* v2.0.49: ?tuner=1 (student page) - only the tuner window, on a plain black page */
+html.tonly,html.tonly body{background:#000!important}
+html.tonly body>*:not(.dlgb):not(script):not(style){display:none!important}
+html.tonly .dlgb{pointer-events:none;background:#000!important;backdrop-filter:none!important;align-items:stretch!important;padding:0!important}
+html.tonly .dlgb .dlgc{pointer-events:auto;max-width:560px;width:100%;margin:0 auto;max-height:none;height:100%;box-shadow:none;border:0;background:transparent!important}
+html.tonly .tnx{display:none!important}
+</style>
+<script>
+(function(){var q;try{q=new URLSearchParams(location.search).has('tuner')}catch(e){}
+if(!q)return;document.documentElement.classList.add('tonly');document.documentElement.setAttribute('data-theme','dark');
+addEventListener('keydown',function(e){if(e.key=='Escape'){e.stopImmediatePropagation();e.preventDefault()}},true);
+function go(){try{window.wtkTuner.open()}catch(e){}}
+if(document.readyState=='complete')setTimeout(go,50);else addEventListener('load',function(){setTimeout(go,50)});})();
+</script>
 </body>
 </html>

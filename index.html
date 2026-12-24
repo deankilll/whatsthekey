@@ -625,6 +625,8 @@ button.on,button.on:hover:not(:disabled),.tnstr button.cur,#ez.on,.bb.on{backgro
 .notes button{min-width:0;padding-inline:4px}
 /* metronome / drums column never wider than the screen */
 .mm,.mm>*,#dg,.dr,.dcs,.dls{min-width:0;max-width:100%}
+/* phone: the grid is 8px wider than the card's content on both sides, so it stays centered */
+@media(max-width:560px){#dg{max-width:none}}
 .dc{min-width:0}
 /* prove dialog: never cut - fitted by JS, wraps only as a last resort */
 .dlgc .pvb{flex-direction:column}
@@ -672,6 +674,7 @@ button.on,button.on:hover:not(:disabled),.tnstr button.cur,#ez.on,.bb.on{backgro
 .rxd{width:28px;height:28px;font-size:13px;color:var(--mut);border-radius:50%}
 .rxr.op .rxv{transform:rotate(180deg);background:var(--acbg);border-color:var(--ac)}
 .rxpk{flex:1 1 100%;padding:4px 0 0;cursor:pointer}
+.rxpk .shp+.shp{margin-top:8px}.rxpk .shp>span{text-align:center}
 .rxm{display:grid;gap:3px;direction:ltr}
 .rxrow{display:flex;gap:5px}
 .rxrow span{flex:1 1 0;display:grid;gap:2px;min-width:0}
@@ -1952,7 +1955,7 @@ function menuHtml(){
   `<div><h3>${T('מראה','Appearance')}</h3>${seg('theme',[['light','☀️ '+T('בהיר','Light')],['dark','🌙 '+T('כהה','Dark')]],th)}</div>`+
   `<div><h3>${T('צליל מטרונום','Metronome sound')}</h3><div class="sopt">${snd.map(([v,l])=>`<button type="button" data-snd="${v}" class="${v==mSnd?'on':''}" aria-pressed="${v==mSnd}"><span>${l}</span><span class="ck">✓</span></button>`).join('')}</div></div>`+
   (hasKey()?`<div><h3>${T('מפתח API','API key')}</h3><div class="sopt"><button type="button" data-delkey="1"><span>${T('מחק את מפתח ה-API','Delete the API key')}</span></button></div></div>`:'')+
-  `<div class="credit">${T('נכתב על ידי דין קילשטיין','Written by Dean Kilstein')} · v2.0.56</div>`}
+  `<div class="credit">${T('נכתב על ידי דין קילשטיין','Written by Dean Kilstein')} · v2.0.57</div>`}
 function hasKey(){try{return !!localStorage.getItem('wtk_key')}catch(e){return false}}
 function openMenu(){menuOpen=true;$('smenu').innerHTML=menuHtml();$('smenu').hidden=false;$('gear').setAttribute('aria-expanded','true')}
 function closeMenu(){menuOpen=false;$('smenu').hidden=true;$('gear').setAttribute('aria-expanded','false')}
@@ -2285,7 +2288,7 @@ try{// "Rhythms" menu for the drum machine — built-in grooves + the user's own
    <span class="rxn"><b>${esc(p.name)}</b><small>${meter(p)} · <span>${p.bpm} BPM</span></small></span>
    ${own?`<button type="button" class="rxd" data-del aria-label="${T('מחק','Delete')}">✕</button>`:''}
    <button type="button" class="rxv" data-peek aria-expanded="${op}" aria-label="${op?T('הסתר מקצב','Hide rhythm'):T('הצג מקצב','Show rhythm')}">▾</button>
-   ${op?`<div class="rxpk">${mini(p)}</div>`:''}</div>`}
+   ${op?`<div class="rxpk">${p.bars&&p.bars.length>1?p.bars.map((b,j)=>`<div class="shp"><span>${j+1}</span>${mini(Object.assign({},p,b))}</div>`).join(''):mini(p)}</div>`:''}</div>`}
  function list(arr,own){const n=matchMedia('(min-width:520px)').matches?3:2,cols=Array.from({length:n},()=>[]);
   arr.forEach((p,i)=>cols[i%n].push(card(p,own,i)));return `<div class="rxl2">${cols.map(c=>`<div class="rxcol">${c.join('')}</div>`).join('')}</div>`}
  function fitNames(){if(!ov)return;ov.querySelectorAll('.rxn b').forEach(b=>{b.style.fontSize='';let f=15;while(b.scrollHeight>Math.ceil(parseFloat(getComputedStyle(b).lineHeight)*2)+1&&f>11){f-=.5;b.style.fontSize=f+'px'}})}

@@ -757,6 +757,29 @@ html[dir=rtl] .dbh{direction:rtl}
  .mm>#mgo,.mm>#mt{position:sticky;bottom:14px;z-index:5;transition:box-shadow .2s}
  .mm.stuck>#mgo,.mm.stuck>#mt{box-shadow:0 8px 24px rgba(0,0,0,.22)}}
 
+/* training mode (drum machine): two vertical meters beside the grid */
+.dgr{display:flex;align-items:stretch;gap:18px;direction:ltr;min-width:0}
+.dgr>#dg{flex:1 1 0}
+.trw{display:flex;gap:8px;flex:none}
+.trw[hidden],.trt[hidden]{display:none}
+.trc{display:flex;flex-direction:column;align-items:center;gap:6px;width:56px;font-size:13px;font-weight:600}
+.trc b{font-size:15px;font-variant-numeric:tabular-nums}
+.trv{position:relative;flex:1;min-height:120px;width:26px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);overflow:hidden}
+.trv::after{content:"";position:absolute;inset:auto 0 0;height:var(--v,0%);background:var(--ok);transition:height .25s}
+.trv.me::after{background:#c54a0a}
+.trt{text-align:center;font-size:15px;font-weight:700;margin-top:14px}
+html[dir=rtl] .trt{direction:rtl}
+.ciw{gap:20px}
+.trb{height:40px;padding:0 18px;border-radius:10px;border:1px solid #c54a0a;background:var(--card);color:#c54a0a;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.trb.on{background:#c54a0a;color:#fff}
+@media(max-width:560px){.dgr{gap:14px}.trw{gap:7px;margin-right:-10px}.trc{width:auto;min-width:35px;font-size:11px}.trc b{font-size:13px}.trv{width:22px}.trb{height:44px}}
+@media(prefers-reduced-motion:reduce){.trv::after{transition:none}}
+/* share window: bars being sent */
+.rxs.sm .shc{font-size:15px;font-weight:700;margin:14px 0 8px}
+.rxs.sm .shb.two{grid-template-columns:1fr 1fr;gap:12px}
+.shb{direction:ltr}.shp{min-width:0}.shp>span{display:block;font-size:12px;font-weight:700;color:var(--mut);margin-bottom:3px}
+.rxs.sm .shadd{margin-top:12px}
+
 /* scoreboard */
 .qb.sbb{position:absolute;right:0;top:50%;margin-top:-16px;font-size:15px}
 .sbs{max-width:480px}
@@ -798,7 +821,7 @@ html[dir=rtl] .dbh{direction:rtl}
   <div class="mf" id="mbu">
    <div class="sk top">
     <div class="pv" data-m="met" id="vmet"><div id="md" class="beat"></div></div>
-    <div class="pv drum off" data-m="drum" id="dgw"><div class="bartb" id="bartb"></div><div class="dov" id="dov" hidden></div><div class="dg" id="dg"></div></div>
+    <div class="pv drum off" data-m="drum" id="dgw"><div class="bartb" id="bartb"></div><div class="dov" id="dov" hidden></div><div class="dgr"><div class="dg" id="dg"></div><div class="trw" id="trw" hidden><div class="trc"><b id="trdp">100%</b><div class="trv" id="trd"></div><span>תופים</span></div><div class="trc"><b id="trmp">0%</b><div class="trv me" id="trm"></div><span>מטרונום</span></div></div></div><div class="trt" id="trt" role="status" hidden></div></div>
    </div>
    <div class="ctl">
     <div class="cc"><span class="lb">חלוקה:</span><div class="sk">
@@ -812,7 +835,7 @@ html[dir=rtl] .dbh{direction:rtl}
     </div></div>
    </div>
   </div>
-  <div id="ciw" class="ciw" hidden><label><input type="checkbox" id="ci"> ספירה לפני</label></div>
+  <div id="ciw" class="ciw" hidden><label><input type="checkbox" id="ci"> ספירה לפני</label><button type="button" id="trb" class="trb" aria-pressed="false">אימון</button></div>
   <button id="mgo" class="on">התחל</button>
   <button id="mt" class="tap">הקש</button>
   
@@ -1400,9 +1423,13 @@ function mSched(){
  }
  while(dNext<mAc.currentTime+0.15){const st=dStep,t=dNext;
   const pb=Math.min(dPB,BARS.length-1),P=BARS[pb];
-  onStepTrigger(st,t,{hh:P.hh[st],sn:P.sn[st],bd:P.bd[st]});
+  let dv=1;
+  if(trOn){if(trNew){trN++;const s=trStage(),rd=trRound(),tk=mTok;setTimeout(()=>{if(mRun&&trOn&&tk==mTok)trShow(s,rd)},Math.max(0,(t-mAc.currentTime)*1000))}
+   dv=TRL[trStage()]/100;if(dOn&&dv<1&&st%dC==0)mClick(t,st==0,1-dv)}
+  trNew=false;
+  onStepTrigger(st,t,{hh:P.hh[st],sn:P.sn[st],bd:P.bd[st]},dv);
   setTimeout(()=>{if(!mRun)return;if(pb!==dBar&&!dLoop&&BARS.length>1&&!dWide())dSelBar(pb);dFlash(st,pb)},Math.max(0,(t-mAc.currentTime)*1000));
-  dNext+=60/mBpm/(dB==6?4:dC);dStep++;if(dStep>=dN){dStep=0;dPB=dLoop?dBar:(pb+1)%BARS.length}}
+  dNext+=60/mBpm/(dB==6?4:dC);dStep++;if(dStep>=dN){dStep=0;dPB=dLoop?dBar:(pb+1)%BARS.length;trNew=dLoop||dPB==0}}
 }
 // --- keep screen awake while the metronome/drums play or the tuner is open (Screen Wake Lock; silently skipped where unsupported) ---
 window.wtkWake=(function(){let lk=null,busy=false;const need=()=>(typeof mRun!='undefined'&&mRun)||!!document.querySelector('.tnc');
@@ -1411,7 +1438,7 @@ window.wtkWake=(function(){let lk=null,busy=false;const need=()=>(typeof mRun!='
 let mTok=0;
 async function mStart(){if(mBusy)return;iosAudioFix();mBusy=true;try{mAc=mAc||new (window.AudioContext||window.webkitAudioContext)();await mAc.resume();if(!mBuf)await mMake()}catch(e){mBusy=false;return}
  if(dOn&&!dBuf){try{await dLoad()}catch(e){}}
- mBusy=false;mRun=true;mBeat=0;mNext=mAc.currentTime+0.06;dStep=0;dPB=dLoop?dBar:0;dNext=mNext;
+ mBusy=false;mRun=true;mBeat=0;mNext=mAc.currentTime+0.06;dStep=0;dPB=dLoop?dBar:0;dNext=mNext;trReset();
  const tok=++mTok;let ciEnd=0;
  if(dOn&&$('ci').checked){const beat=60/mBpm/(dB==6?4:dC)*(dN/dB);
   for(let k=0;k<dB;k++){const t=mNext+k*beat;mClick(t,k==0,1);
@@ -1420,7 +1447,7 @@ async function mStart(){if(mBusy)return;iosAudioFix();mBusy=true;try{mAc=mAc||ne
  mSched();mTimer=setInterval(mSched,25);
  if(ciEnd)setTimeout(()=>{if(mRun&&tok==mTok)$('mgo').textContent='עצור'},Math.max(0,(ciEnd-mAc.currentTime)*1000));else $('mgo').textContent='עצור';
  wtkWake()}
-function mStop(){mRun=false;mTok++;clearInterval(mTimer);try{wtkWake()}catch(e){}dSilence();$('mgo').textContent='התחל';mFlash(-1);dFlash(-1)}
+function mStop(){mRun=false;mTok++;clearInterval(mTimer);try{wtkWake()}catch(e){}dSilence();trReset();$('mgo').textContent='התחל';mFlash(-1);dFlash(-1)}
 function rPaint(r){if(r)r.style.setProperty('--p',((r.value-r.min)/(r.max-r.min)*100)+'%')}
 function mSet(v){mBpm=Math.max(30,Math.min(350,Math.round(v)||120));$('mb').value=mBpm;$('ms').value=mBpm;rPaint($('ms'))}
 $('mgo').onclick=()=>mRun?mStop():mStart();
@@ -1458,10 +1485,20 @@ const RNG=n=>Array.from({length:n},(_,i)=>i);
 const HDIVS=[[1,'רבעים'],[2,'שמיניות'],[3,'טריולות'],[4,'שש עשריות']];
 // Hook: called for every grid step while the metronome runs (4 beat groups x 3-7 steps each; 16 steps by default).
 // step = 0..dN-1, time = AudioContext time of the step, hits = {hh,sn,bd}: 0 = off, 1 = normal (hh: closed, sn: snare), 2 = accent (hh: open, sn: sidestick), bd: 0/1.
-function onStepTrigger(step,time,h){if(!dOn||!dBuf)return;
- if(h.bd)dHit('kick',time,1);
- if(h.sn)dHit(h.sn==2?'sn2':'sn1',time,1);
- if(h.hh)dHit(h.hh==2?'hh2':'hh1',time,1,true)}
+// vol = drums level (training mode fades it out)
+function onStepTrigger(step,time,h,vol){if(!dOn||!dBuf)return;if(vol===undefined)vol=1;
+ if(h.bd)dHit('kick',time,vol);
+ if(h.sn)dHit(h.sn==2?'sn2':'sn1',time,vol);
+ if(h.hh)dHit(h.hh==2?'hh2':'hh1',time,vol,true)}
+// ---- training mode: the drums fade out and the metronome takes over, one stage every two full rounds of the rhythm ----
+const TRL=[100,80,60,40,20,0],TRR=2; // drums % per stage (metronome = the rest), rounds per stage
+let trOn=false,trNew=true,trN=0; // trNew: the next step opens a round; trN: rounds started since Start (or since training was turned on)
+const trStage=()=>Math.min(TRL.length-1,Math.floor(Math.max(0,trN-1)/TRR));
+const trRound=()=>trStage()==TRL.length-1?Math.min(TRR,Math.max(1,trN-(TRL.length-1)*TRR)):(Math.max(0,trN-1)%TRR)+1;
+function trShow(st,rd){const d=TRL[st],set=(id,v)=>{$(id).style.setProperty('--v',v+'%');$(id+'p').textContent=v+'%'};set('trd',d);set('trm',100-d);
+ $('trt').textContent=EN?`Stage ${st+1} of ${TRL.length}, round ${rd} of ${TRR}`:`שלב ${st+1} מתוך ${TRL.length}, סיבוב ${rd} מתוך ${TRR}`}
+function trReset(){trN=0;trNew=true;trShow(0,1)}
+function trToggle(){trOn=!trOn;trN=0;trShow(0,1);$('trb').classList.toggle('on',trOn);$('trb').setAttribute('aria-pressed',trOn);$('trw').hidden=$('trt').hidden=!trOn}
 function dBuild(){
  dMpl=dMplNow();const wide=dWide(),show=wide?BARS.map((_,i)=>i):[dBar];let h='';
  show.forEach(bi=>{h+=`<div class="dbar${bi==dBar&&BARS.length>1?' cur':''}" data-bar="${bi}">`;
@@ -1508,6 +1545,7 @@ function dSetMode(on){if(mRun)mStop();
 dBuild();dSync();hdR();
 addEventListener('resize',()=>{if(dMplNow()!=dMpl){dBuild();dSync()}});
 $('msw').onclick=()=>dSetMode(!dOn);
+$('trb').onclick=trToggle;trShow(0,1);
 function dBarCmd(e){const el=e.target.closest('[data-sel],[data-add],[data-dup],[data-del],[data-loop]');if(!el)return false;
  if(el.dataset.sel!=null){dSelBar(+el.dataset.sel);return true}
  if(el.hasAttribute('data-add')&&BARS.length<MAXB){BARS.push({hh:Array(dN).fill(0),sn:Array(dN).fill(0),bd:Array(dN).fill(0)});dBar=BARS.length-1}
@@ -1592,7 +1630,9 @@ $('rst').onclick=()=>{
 };
 document.addEventListener('keydown',e=>{
  if($('p5').hidden)return;const t=e.target;
- if(t.tagName=='SELECT'||t.id=='mb')return;
+ // no shortcuts while typing in any text field, or while a window is open above the page
+ if(t.isContentEditable||t.matches&&t.matches('select,textarea,input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=button])'))return;
+ if(menuOpen||document.querySelector('.rxo,.dlgb'))return;
  if(e.code=='Space'){e.preventDefault();if(!e.repeat)(mRun?mStop():mStart());return}
  const st=e.shiftKey?5:1;
  if(e.key=='ArrowUp'){e.preventDefault();mSet(mBpm+st)}
@@ -1687,7 +1727,7 @@ const PH=[
 ['זיהוי סולם מתווים','Scale from Notes'],['זיהוי סולם מאקורדים','Scale from Chords'],['מטרונום','Metronome'],
 ['זיהוי תווים','Note Recognition'],['זיהוי אקורדים משמיעה','Chord Recognition'],['זיהוי מהלכי אקורדים','Chord Progressions'],
 // metronome / drum machine
-['מעבר בין מטרונום למכונת תופים','Switch between metronome and drum machine'],['מכונת תופים','Drum Machine'],
+['מעבר בין מטרונום למכונת תופים','Switch between metronome and drum machine'],['מכונת תופים','Drum Machine'],['תופים','Drums'],['אימון','Training'],
 ['חלוקה','Division'],['הדגשת פעימה ראשונה','Accent first beat'],['אפס','Reset'],['נקה','Clear'],
 ['פעמות בתיבה','Beats per bar'],['התחל','Start'],['עצור','Stop'],['ספירה לפני','Count-in'],['קצב','Tempo'],['הקש','Tap'],['עוצמת קול','Volume'],['כבוי','Off'],
 ['רווח: התחל/עצור · ↑↓: קצב · ←→: עוצמה','Space: start/stop · ↑↓: tempo · ←→: volume'],
@@ -1808,7 +1848,7 @@ function menuHtml(){
   `<div><h3>${T('מראה','Appearance')}</h3>${seg('theme',[['light','☀️ '+T('בהיר','Light')],['dark','🌙 '+T('כהה','Dark')]],th)}</div>`+
   `<div><h3>${T('צליל מטרונום','Metronome sound')}</h3><div class="sopt">${snd.map(([v,l])=>`<button type="button" data-snd="${v}" class="${v==mSnd?'on':''}" aria-pressed="${v==mSnd}"><span>${l}</span><span class="ck">✓</span></button>`).join('')}</div></div>`+
   (hasKey()?`<div><h3>${T('מפתח API','API key')}</h3><div class="sopt"><button type="button" data-delkey="1"><span>${T('מחק את מפתח ה-API','Delete the API key')}</span></button></div></div>`:'')+
-  `<div class="credit">${T('נכתב על ידי דין קילשטיין','Written by Dean Kilstein')} · v2.0.49</div>`}
+  `<div class="credit">${T('נכתב על ידי דין קילשטיין','Written by Dean Kilstein')} · v2.0.50</div>`}
 function hasKey(){try{return !!localStorage.getItem('wtk_key')}catch(e){return false}}
 function openMenu(){menuOpen=true;$('smenu').innerHTML=menuHtml();$('smenu').hidden=false;$('gear').setAttribute('aria-expanded','true')}
 function closeMenu(){menuOpen=false;$('smenu').hidden=true;$('gear').setAttribute('aria-expanded','false')}
@@ -2187,7 +2227,7 @@ try{// "Rhythms" menu for the drum machine — built-in grooves + the user's own
   return ['1',p.B,p.C,p.div||2,p.bpm,bars.length,out,encodeURIComponent(p.name||'')].join('.')}
  function unpack(str){const f=str.split('.');if(f[0]!=='1'||f.length<8)throw 0;
   const B=+f[1],C=+f[2],div=+f[3],bpm=+f[4],nb=+f[5],n=B*C;
-  if(!(B>=1&&B<=8&&C>=1&&C<=6&&n<=48&&nb>=1&&nb<=MAXB&&bpm>=20&&bpm<=320&&div>=1&&div<=6))throw 0;
+  if(!(B>=1&&B<=8&&C>=1&&C<=6&&n<=48&&nb>=1&&nb<=MAXB&&bpm>=20&&bpm<=350&&div>=1&&div<=6))throw 0;
   const cells=[];for(const ch of f[6]){const v=B64.indexOf(ch);if(v<0)throw 0;cells.push(v>>4&3,v>>2&3,v&3)}
   if(cells.length<nb*3*n)throw 0;let k=0;const bars=[];
   for(let b=0;b<nb;b++){const o={};for(const r of ['hh','sn','bd']){o[r]=cells.slice(k,k+n).map(v=>Math.min(2,v));k+=n}bars.push(o)}
@@ -2212,9 +2252,14 @@ try{// "Rhythms" menu for the drum machine — built-in grooves + the user's own
   sm.addEventListener('click',e=>{if(e.target===sm||e.target.closest('.rxx')){closeSm();return}onClick(e)});document.addEventListener('keydown',smKey,true)}
  const head=t=>`<div class="rxh"><span></span><h3>${t}</h3><button type="button" class="rxx" aria-label="${T('סגור','Close')}">✕</button></div>`;
  document.getElementById('bartb').addEventListener('click',e=>{if(e.target.closest('[data-share]'))shareNow()});
- function shareNow(){if(cur&&!edited){send(current(cur.name));return}
-  sheet(`${head(T('שיתוף מקצב','Share rhythm'))}<div class="rxsave"><input maxlength="24" placeholder="${T('שם המקצב','Rhythm name')}" aria-label="${T('שם המקצב','Rhythm name')}" value="${cur?esc(cur.name):''}"><button type="button" class="rxnew pl" data-go style="width:auto">${T('שתף','Share')}</button></div>`,
-   e=>{if(!e.target.closest('[data-go]'))return;const inp=sm.querySelector('input'),name=inp.value.trim().slice(0,24);if(!name){inp.focus();return}closeSm();send(current(name))});
+ // the share window: name, how many bars are sent, and a small preview of all of them (always every bar, also when "this bar only" is on)
+ function shareNow(){const p0=current(cur?cur.name:''),bars=p0.bars||[p0],nb=bars.length;
+  const cnt=nb==1?T('נשלחת תיבה אחת','Sending 1 bar'):T(`נשלחות ${nb} תיבות`,`Sending ${nb} bars`);
+  sheet(`${head(T('שיתוף מקצב','Share rhythm'))}<div class="rxsave"><input maxlength="24" placeholder="${T('שם המקצב','Rhythm name')}" aria-label="${T('שם המקצב','Rhythm name')}" value="${cur?esc(cur.name):''}"><button type="button" class="rxnew pl" data-go style="width:auto">${T('שתף','Share')}</button></div>
+   <div class="shc">${cnt}</div><div class="rxbars shb${nb>1?' two':''}">${bars.map((b,i)=>`<div class="shp">${nb>1?`<span>${i+1}</span>`:''}${mini(Object.assign({},p0,b))}</div>`).join('')}</div>
+   ${nb==1?`<button type="button" class="rxnew shadd" data-more>＋ ${T(`הוסף תיבה (עד ${MAXB})`,`Add a bar (up to ${MAXB})`)}</button>`:''}`,
+   e=>{if(e.target.closest('[data-more]')){closeSm();const d=document.querySelector('#bartb [data-dup]');d&&d.click();return}
+    if(!e.target.closest('[data-go]'))return;const inp=sm.querySelector('input'),name=inp.value.trim().slice(0,24);if(!name){inp.focus();return}closeSm();send(current(name))});
   sm.querySelector('input').focus()}
  const same=(a,b)=>pack(Object.assign({},a,{name:''}))===pack(Object.assign({},b,{name:''}));
  function receive(){const h=location.hash.replace(/&t=[a-z]+$/,'');if(!/^#r=/.test(h))return;let p;

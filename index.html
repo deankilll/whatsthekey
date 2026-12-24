@@ -73,7 +73,8 @@ textarea{width:100%;min-height:80px;resize:none;font:inherit;font-size:18px;dire
 
 .mf{direction:rtl;margin:0;min-width:0}
 .mh{font-weight:700;color:var(--mut);margin-bottom:8px}
-.mm>button{width:100%;height:60px;font-size:24px;font-weight:700;border-width:2px}
+.gob{display:contents}
+.gob>button{width:100%;height:60px;font-size:24px;font-weight:700;border-width:2px}
 .ts{display:flex;align-items:center;direction:ltr}
 .ts span{font-size:24px;font-weight:700}
 .ts select{width:auto;margin:0;font-size:22px;font-weight:700;padding:6px 10px}
@@ -231,7 +232,6 @@ input[type=range]{height:22px}
 .msw:not(.on){background:rgba(128,128,128,.35)}
 .msw i{position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s}
 .msw.on i{transform:translateX(-24px)}
-#msw,#msw.on{background:var(--ac);border-color:var(--ac)}
 .pv{grid-area:1/1;min-width:0;display:flex;flex-direction:column}
 .pv.off{visibility:hidden;pointer-events:none}
 .pv.drum{justify-content:center}
@@ -437,7 +437,6 @@ html[dir=ltr] .nav button{direction:ltr}
 .cats button.on,.cats button.on:hover:not(:disabled){background:var(--card);color:var(--tx);box-shadow:0 1px 2px rgba(0,0,0,.1)}
 .grp{display:none}
 .grp.cur{display:block}
-.grp[data-c=m]{display:none}
 .gl{display:none}
 .subs{display:flex;margin-top:8px;border-bottom:1px solid var(--bd)}
 .subs button,.subs button:hover:not(:disabled){flex:1;border:none;border-bottom:2px solid transparent;background:transparent;border-radius:0;padding:10px 4px;margin-bottom:-1px;font-size:14px;font-weight:500;color:var(--mut)}
@@ -590,10 +589,10 @@ button.on,button.on:hover:not(:disabled),.tnstr button.cur,#ez.on,.bb.on{backgro
 /* prove dialog: answers stay on one line */
 
 /* tap button sits right under Start (mobile) / beside it (desktop) */
-.mm>#mt{height:52px;font-size:17px;font-weight:600;border-width:1px;padding:0}
+.mm #mt{height:52px;font-size:17px;font-weight:600;border-width:1px;padding:0}
 .mm{grid-template-areas:"a t" "a v" "g k"}
-.mm>#mt{grid-area:k}
-@media(max-width:899px){.mm{display:flex;flex-direction:column}.mm>#mgo{order:2}.mm>#mt{order:3;margin-top:-4px}.mm>.mtc{order:4}.mm>.mf:last-child{order:5}}
+.mm #mt{grid-area:k}
+@media(max-width:899px){.mm{display:flex;flex-direction:column}.mm>.mtc{order:4}.mm>.mf:last-child{order:5}}
 
 /* tempo/volume sliders: easier to grab. desktop = medium, touch screens = large */
 #ms,#mv{--th:22px;--tr:6px;-webkit-appearance:none;appearance:none;height:32px;background:transparent;accent-color:auto;margin:0;cursor:pointer;touch-action:pan-y}
@@ -636,9 +635,9 @@ button.on,button.on:hover:not(:disabled),.tnstr button.cur,#ez.on,.bb.on{backgro
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tapc:var(--ac)}}
 :root[data-theme="dark"]{--tapc:var(--ac)}
 :root{--tapc:#c54a0a}
-.mm>#mt:active{transform:scale(.97)}
-.mm>#mt{background:var(--card);border:2px solid var(--tapc);color:var(--tapc);font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
-.mm>#mt::before{content:"";width:22px;height:22px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 11.2V5.5a1.5 1.5 0 0 1 3 0v5h.1a1.5 1.5 0 0 1 2.9.5v.3a1.5 1.5 0 0 1 2.8.7v.5a1.5 1.5 0 0 1 2.7.9V16c0 3.3-2.5 6-5.8 6h-1.1c-1.8 0-3.4-.8-4.5-2.2L5.2 15a1.6 1.6 0 0 1 2.4-2.1L9 14.2z'/%3E%3Ccircle cx='10.5' cy='3' r='0' /%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 11.2V5.5a1.5 1.5 0 0 1 3 0v5h.1a1.5 1.5 0 0 1 2.9.5v.3a1.5 1.5 0 0 1 2.8.7v.5a1.5 1.5 0 0 1 2.7.9V16c0 3.3-2.5 6-5.8 6h-1.1c-1.8 0-3.4-.8-4.5-2.2L5.2 15a1.6 1.6 0 0 1 2.4-2.1L9 14.2z'/%3E%3C/svg%3E") center/contain no-repeat}
+.mm #mt:active{transform:scale(.97)}
+.mm #mt{background:var(--card);border:2px solid var(--tapc);color:var(--tapc);font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px}
+.mm #mt::before{content:"";width:22px;height:22px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 11.2V5.5a1.5 1.5 0 0 1 3 0v5h.1a1.5 1.5 0 0 1 2.9.5v.3a1.5 1.5 0 0 1 2.8.7v.5a1.5 1.5 0 0 1 2.7.9V16c0 3.3-2.5 6-5.8 6h-1.1c-1.8 0-3.4-.8-4.5-2.2L5.2 15a1.6 1.6 0 0 1 2.4-2.1L9 14.2z'/%3E%3Ccircle cx='10.5' cy='3' r='0' /%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 11.2V5.5a1.5 1.5 0 0 1 3 0v5h.1a1.5 1.5 0 0 1 2.9.5v.3a1.5 1.5 0 0 1 2.8.7v.5a1.5 1.5 0 0 1 2.7.9V16c0 3.3-2.5 6-5.8 6h-1.1c-1.8 0-3.4-.8-4.5-2.2L5.2 15a1.6 1.6 0 0 1 2.4-2.1L9 14.2z'/%3E%3C/svg%3E") center/contain no-repeat}
 
 
 /* ---- rhythms menu (drum machine) ---- */
@@ -689,10 +688,6 @@ button.on,button.on:hover:not(:disabled),.tnstr button.cur,#ez.on,.bb.on{backgro
 .rxempty{color:var(--mut);font-size:13px;margin:0 0 8px}
 
 .rxmsg{font-size:13px;color:var(--ok);min-height:18px;margin-top:6px}
-/* metronome / drum switch: same side in Hebrew and English (metronome on the right) */
-html[dir=ltr] #p5 .swr{flex-direction:row-reverse}
-html[dir=ltr] #msw i{left:auto;right:3px}
-html[dir=ltr] #msw.on i{transform:translateX(-24px)}
 
 /* several bars in the drum machine */
 .dbar{display:flex;flex-direction:column;gap:12px;min-width:0}
@@ -748,10 +743,11 @@ html[dir=rtl] .dbh{direction:rtl}
 #mgo .cn{opacity:.45;font-weight:700}#mgo .cn.now{opacity:1;font-size:1.3em}
 @media(min-width:900px){.mm.multi{grid-template-rows:auto auto auto}
  /* Start and Tap stay reachable: they stick to the bottom of the screen when the page is taller than the window */
- .mm>#mgo,.mm>#mt{position:sticky;bottom:14px;z-index:5;transition:box-shadow .2s}
- .mm.stuck>#mgo,.mm.stuck>#mt{box-shadow:0 8px 24px rgba(0,0,0,.22)}}
-/* phone: Start is always on screen */
-@media(max-width:899px){.mm>#mgo{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:5}}
+ .mm #mgo,.mm #mt{position:sticky;bottom:14px;z-index:5;transition:box-shadow .2s}
+ .mm.stuck #mgo,.mm.stuck #mt{box-shadow:0 8px 24px rgba(0,0,0,.22)}}
+/* phone: Start and Tap share one row that is always on screen */
+@media(max-width:899px){.gob{display:flex;gap:8px;order:2;position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:5}.mm #mgo{flex:2 1 0;min-width:0}.mm #mt{flex:1 1 0;min-width:0;height:56px}
+ .mm.stuck .gob>button{box-shadow:0 6px 18px rgba(0,0,0,.22)}}
 
 /* training mode (drum machine): two horizontal meters under the grid */
 .trw{display:grid;grid-template-columns:auto minmax(0,1fr) 46px;align-items:center;gap:10px 12px;direction:ltr;margin-top:18px;font-size:14px;font-weight:600}
@@ -783,8 +779,8 @@ html[dir=rtl] .trt{direction:rtl}
 .qc.big b{font-size:17px;min-width:128px;text-align:center;unicode-bidi:plaintext}
 .qc.big button{width:44px;height:44px;font-size:24px}
 #dg.adv .bn{font-size:max(11px,min(62cqw,18px))}
-@media(max-width:599px){.dqs{grid-template-columns:minmax(0,1fr)}.dq{gap:5px}#dg.adv .dc{height:48px!important}}
-/* advanced, phone: running view of the whole rhythm while playing */
+@media(max-width:599px){.dqs{grid-template-columns:minmax(0,1fr)}.dq{gap:5px}#dg.adv .dc{height:42px!important}#dg.adv{gap:9px}.dbar:has(>.qbs){gap:9px}}
+/* advanced, phone: the whole rhythm above the quarter editor */
 .drun{display:grid;gap:7px;direction:ltr;margin:0 0 14px}
 .drun[hidden]{display:none}
 .drun .rb{display:flex;align-items:center;gap:6px;min-width:0}
@@ -826,7 +822,7 @@ html[dir=rtl] .trt{direction:rtl}
 <div class="grps">
 <div class="grp" data-c="e"><span class="gl" data-en="Ear training">פיתוח שמיעה</span><div class="subs"><button id="t0" data-en="Notes">תווים</button><button id="t3" data-en="Chords">אקורדים</button><button id="t4" data-en="Progressions">מהלכי אקורדים</button></div></div>
 <div class="grp cur" data-c="t"><span class="gl" data-en="Theory">תאוריה</span><div class="subs"><button id="t1" class="on" data-en="Scale from chords">סולם מאקורדים</button><button id="t2" data-en="Scale from notes">סולם מתווים</button></div></div>
-<div class="grp" data-c="m"><span class="gl" data-en="Tools">כלים</span><div class="subs"><button id="t5" data-en="Metronome">מטרונום</button></div></div>
+<div class="grp" data-c="m"><span class="gl" data-en="Tools">כלים</span><div class="subs"><button id="t5" data-en="Metronome">מטרונום</button><button id="t6" data-en="Drum Machine">מכונת תופים</button></div></div>
 </div>
 </nav><script>if(window.WTK_LANG=="en")document.querySelectorAll("#nav [data-en]").forEach(function(e){e.textContent=e.dataset.en})</script></header>
 
@@ -837,7 +833,6 @@ html[dir=rtl] .trt{direction:rtl}
 <section id="p4" hidden><div id="pr"></div></section>
 
 <section id="p5" hidden>
-<div class="swr"><span id="swl0" class="on">מטרונום</span><button id="msw" class="msw" role="switch" aria-checked="false" aria-label="מעבר בין מטרונום למכונת תופים"><i></i></button><span id="swl1">מכונת תופים</span></div>
 <div class="mt">
  <div class="mm">
   <div class="mf" id="mbu">
@@ -857,8 +852,10 @@ html[dir=rtl] .trt{direction:rtl}
     </div></div>
    </div>
   </div>
+  <div class="gob">
   <button id="mgo" class="on">התחל</button>
   <button id="mt" class="tap">הקש</button>
+  </div>
   
   <div class="mf mtc"><div class="mh">קצב</div>
   <div class="bpmrow"><button id="mbm" class="pm" type="button" aria-label="הורד קצב ב-1">−</button><input id="mb" type="number" inputmode="numeric" min="30" max="350" value="120"><span>BPM</span><button id="mbp" class="pm" type="button" aria-label="העלה קצב ב-1">+</button></div>
@@ -1466,7 +1463,7 @@ window.wtkWake=(function(){let lk=null,busy=false;const need=()=>(typeof mRun!='
 let mTok=0;
 async function mStart(){if(mBusy)return;iosAudioFix();mBusy=true;try{mAc=mAc||new (window.AudioContext||window.webkitAudioContext)();await mAc.resume();if(!mBuf)await mMake()}catch(e){mBusy=false;return}
  if(dOn&&!dBuf){try{await dLoad()}catch(e){}}
- mBusy=false;mRun=true;if(dAdv()){dBarUI();runUI()}mBeat=0;mNext=mAc.currentTime+0.06;dStep=0;dPB=dLoop?dBar:0;dNext=mNext;trReset();
+ mBusy=false;mRun=true;mBeat=0;mNext=mAc.currentTime+0.06;dStep=0;dPB=dLoop?dBar:0;dNext=mNext;trReset();
  const tok=++mTok;let ciEnd=0;
  if(dOn&&ciOn){const beat=60/mBpm/(dB==6?4:dC)*(dN/dB);
   for(let k=0;k<dB;k++){const t=mNext+k*beat;mClick(t,k==0,1);
@@ -1475,7 +1472,7 @@ async function mStart(){if(mBusy)return;iosAudioFix();mBusy=true;try{mAc=mAc||ne
  mSched();mTimer=setInterval(mSched,25);
  if(ciEnd)setTimeout(()=>{if(mRun&&tok==mTok)$('mgo').textContent='עצור'},Math.max(0,(ciEnd-mAc.currentTime)*1000));else $('mgo').textContent='עצור';
  wtkWake()}
-function mStop(){mRun=false;mTok++;clearInterval(mTimer);try{wtkWake()}catch(e){}dSilence();mHush();trReset();$('mgo').textContent='התחל';mFlash(-1);dFlash(-1);if(dAdv()){dBarUI();runUI()}}
+function mStop(){mRun=false;mTok++;clearInterval(mTimer);try{wtkWake()}catch(e){}dSilence();mHush();trReset();$('mgo').textContent='התחל';mFlash(-1);dFlash(-1)}
 function rPaint(r){if(r)r.style.setProperty('--p',((r.value-r.min)/(r.max-r.min)*100)+'%')}
 function mSet(v){mBpm=Math.max(30,Math.min(350,Math.round(v)||120));$('mb').value=mBpm;$('ms').value=mBpm;rPaint($('ms'))}
 $('mgo').onclick=()=>mRun?mStop():mStart();
@@ -1541,10 +1538,10 @@ function advRows(bi){const P=BARS[bi],all=dQall(),qs=all?[0,1,2,3]:[dQ];
  DROWS.forEach(([k,n])=>{h+=`<div class="dr"><span class="dl">${n}</span><div class="dls"><div class="dqs">`+qs.map(b=>{const f=qOff(P.q,b);
   return `<div class="dq" style="grid-template-columns:repeat(${P.q[b]},minmax(0,1fr))">${Array.from({length:P.q[b]},(_,j)=>`<button class="dc" data-b="${bi}" data-k="${k}" data-s="${f+j}" aria-label="${n} ${b+1}.${j+1}" aria-pressed="false">${j==0?`<span class="bn">${b+1}</span>`:''}</button>`).join('')}</div>`}).join('')+'</div></div></div>'});
  return h}
-// phone, advanced, while playing: a small running view of the whole rhythm (all bars, all quarters) above the quarter editor
-const runOn=()=>mRun&&dOn&&dAdv()&&!dQall();let runCols=[];
+// phone, advanced: the whole rhythm (all bars, all quarters) is always shown small above the quarter editor, and runs while playing
+const runOn=()=>dAdv()&&!dQall();let runCols=[];
 function runUI(){const el=$('drun'),on=runOn();el.hidden=!on;runCols=[];if(!on){el.innerHTML='';return}
- const nb=BARS.length;el.style.setProperty('--rh',(nb==1?22:nb==2?18:13)+'px');
+ const nb=BARS.length;el.style.setProperty('--rh',(nb==1?20:nb==2?17:13)+'px');
  el.innerHTML=BARS.map((P,bi)=>`<div class="rb${nb>1&&bi==dBar?' on':''}">${nb>1?`<small>${bi+1}</small>`:''}<div class="rqs">${P.q.map((n,b)=>{const f=qOff(P.q,b);
   return `<button type="button" class="${bi==dBar&&b==dQ?'on':''}" data-rb="${bi}" data-rq="${b}" aria-label="${dLbl()} ${bi+1}, ${EN?'quarter':'רבע'} ${b+1}" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${['hh','sn','bd'].map(k=>Array.from({length:n},(_,j)=>{const v=P[k][f+j];return `<i data-s="${f+j}" class="${v==1?'x':v==2?'y':''}"></i>`}).join('')).join('')}</button>`}).join('')}</div></div>`).join('');
  runCols=[...el.querySelectorAll('.rb')].map((x,bi)=>{const c=Array.from({length:qLen(BARS[bi].q)},()=>[]);x.querySelectorAll('i').forEach(i=>c[+i.dataset.s].push(i));return c});
@@ -1618,13 +1615,14 @@ function dSetDiv(n){if(dB==6&&n==3)n=2;dDiv=n;const setHH=f=>BARS.forEach(p=>{p.
  else{dGrid(dB,4);const k=4/n;setHH(i=>i%k==0?1:0)}
  DDV[dB+'x'+dC]=n;dSync();hdR()}
 let dOn=false,metSub=1,metBeats=4;
+// two tabs on one page: metronome (t5) and drum machine (t6)
+function mTabs(){const v=!$('p5').hidden;$('t5').classList.toggle('on',v&&!dOn);$('t6').classList.toggle('on',v&&dOn)}
 function dSetMode(on){if(mRun)mStop();
  if(on&&!dOn){metSub=mSubN;metBeats=mBeats;mSubN=1;mBeats=dB}else if(!on&&dOn){mSubN=metSub;mBeats=metBeats}
  dOn=on;document.querySelectorAll('#mbu [data-m]').forEach(e=>e.classList.toggle('off',e.dataset.m!=(on?'drum':'met')));
- $('msw').classList.toggle('on',on);$('msw').setAttribute('aria-checked',on);$('swl0').classList.toggle('on',!on);$('swl1').classList.toggle('on',on);mDots()}
+ mTabs();mDots()}
 dBuild();dSync();hdR();
 addEventListener('resize',()=>{if(dMplNow()!=dMpl){dBuild();dSync()}});
-$('msw').onclick=()=>dSetMode(!dOn);
 trShow(0,1);
 function dBarCmd(e){const el=e.target.closest('[data-sel],[data-add],[data-dup],[data-del],[data-loop]');if(!el)return false;
  if(el.dataset.sel!=null){dSelBar(+el.dataset.sel);return true}
@@ -1796,8 +1794,8 @@ const TABRESET={
 };
 const TCAT={0:'e',3:'e',4:'e',1:'t',2:'t',5:'m'},lastIn={e:0,t:1,m:5};
 function navSync(n){const c=TCAT[n];lastIn[c]=n;document.querySelectorAll('#nav .cats button').forEach(b=>b.classList.toggle('on',b.dataset.c==c));document.querySelectorAll('#nav .grp').forEach(g=>g.classList.toggle('cur',g.dataset.c==c))}
-function tab(n){const prev=curTab;curTab=n;navSync(n);[0,1,2,3,4,5].forEach(i=>{$('p'+i).hidden=i!=n;$('t'+i).classList.toggle('on',i==n)});stopAll();if(n!=5)mStop();if(prev!=n&&TABRESET[n])TABRESET[n]()}
-$('t0').onclick=()=>tab(0);$('t3').onclick=()=>tab(3);$('t4').onclick=()=>tab(4);$('t5').onclick=()=>tab(5);
+function tab(n){const prev=curTab;curTab=n;navSync(n);[0,1,2,3,4,5].forEach(i=>{$('p'+i).hidden=i!=n;$('t'+i).classList.toggle('on',i==n)});mTabs();stopAll();if(n!=5)mStop();if(prev!=n&&TABRESET[n])TABRESET[n]()}
+$('t0').onclick=()=>tab(0);$('t3').onclick=()=>tab(3);$('t4').onclick=()=>tab(4);[['t5',false],['t6',true]].forEach(([id,on])=>$(id).onclick=()=>{tab(5);if(dOn!=on)dSetMode(on)});
 $('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
 document.querySelectorAll('#nav .cats button').forEach(b=>b.onclick=()=>tab(lastIn[b.dataset.c]));
 // ===== settings: language, appearance, metronome sound =====
@@ -1811,7 +1809,7 @@ const PH=[
 ['זיהוי סולם מתווים','Scale from Notes'],['זיהוי סולם מאקורדים','Scale from Chords'],['מטרונום','Metronome'],
 ['זיהוי תווים','Note Recognition'],['זיהוי אקורדים משמיעה','Chord Recognition'],['זיהוי מהלכי אקורדים','Chord Progressions'],
 // metronome / drum machine
-['מעבר בין מטרונום למכונת תופים','Switch between metronome and drum machine'],['מכונת תופים','Drum Machine'],['תופים','Drums'],['אימון','Training'],['מתקדם','Advanced'],
+['מכונת תופים','Drum Machine'],['תופים','Drums'],['אימון','Training'],['מתקדם','Advanced'],
 ['חלוקה','Division'],['הדגשת פעימה ראשונה','Accent first beat'],['אפס','Reset'],['נקה','Clear'],
 ['פעמות בתיבה','Beats per bar'],['התחל','Start'],['עצור','Stop'],['ספירה לפני','Count-in'],['קצב','Tempo'],['הקש','Tap'],['עוצמת קול','Volume'],['כבוי','Off'],
 ['רווח: התחל/עצור · ↑↓: קצב · ←→: עוצמה','Space: start/stop · ↑↓: tempo · ←→: volume'],
@@ -1932,7 +1930,7 @@ function menuHtml(){
   `<div><h3>${T('מראה','Appearance')}</h3>${seg('theme',[['light','☀️ '+T('בהיר','Light')],['dark','🌙 '+T('כהה','Dark')]],th)}</div>`+
   `<div><h3>${T('צליל מטרונום','Metronome sound')}</h3><div class="sopt">${snd.map(([v,l])=>`<button type="button" data-snd="${v}" class="${v==mSnd?'on':''}" aria-pressed="${v==mSnd}"><span>${l}</span><span class="ck">✓</span></button>`).join('')}</div></div>`+
   (hasKey()?`<div><h3>${T('מפתח API','API key')}</h3><div class="sopt"><button type="button" data-delkey="1"><span>${T('מחק את מפתח ה-API','Delete the API key')}</span></button></div></div>`:'')+
-  `<div class="credit">${T('נכתב על ידי דין קילשטיין','Written by Dean Kilstein')} · v2.0.53</div>`}
+  `<div class="credit">${T('נכתב על ידי דין קילשטיין','Written by Dean Kilstein')} · v2.0.54</div>`}
 function hasKey(){try{return !!localStorage.getItem('wtk_key')}catch(e){return false}}
 function openMenu(){menuOpen=true;$('smenu').innerHTML=menuHtml();$('smenu').hidden=false;$('gear').setAttribute('aria-expanded','true')}
 function closeMenu(){menuOpen=false;$('smenu').hidden=true;$('gear').setAttribute('aria-expanded','false')}
@@ -2240,7 +2238,7 @@ try{// "Rhythms" menu for the drum machine — built-in grooves + the user's own
   if(toVol&&btn.parentElement!==volCard){volCard.appendChild(btn);btn.classList.add('invol')}
   else if(!toVol&&btn.parentElement!==mbu){mbu.insertBefore(btn,mbu.firstChild);btn.classList.remove('invol')}
   syncVis()}
- new MutationObserver(syncVis).observe(document.getElementById('msw'),{attributes:true,attributeFilter:['class']});
+ new MutationObserver(syncVis).observe(document.getElementById('t6'),{attributes:true,attributeFilter:['class']});
  mqD.addEventListener('change',place);addEventListener('resize',place);place();
  function label(){btn.innerHTML='🥁 '+T('מקצבים','Rhythms')+(cur?` <span class="nm">· ${esc(cur.name)}${edited?' '+T('(נערך)','(edited)'):''}</span>`:'')}
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -2358,7 +2356,7 @@ try{// "Rhythms" menu for the drum machine — built-in grooves + the user's own
  function receive(){const h=location.hash.replace(/&t=[a-z]+$/,'');if(!/^#r=/.test(h))return;let p;
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   try{p=unpack(h.slice(3))}catch(e){closeSm();toast(T('הלינק של המקצב לא תקין','This rhythm link is broken'));return}
-  if(typeof curTab!=='undefined'&&curTab!==5)tab(5);if(!dOn)document.getElementById('msw').click();
+  if(typeof curTab!=='undefined'&&curTab!==5)tab(5);if(!dOn)dSetMode(true);
   apply(p);closeM();
   const nb=p.bars?p.bars.length:1,bars=(p.bars||[p]).map(b=>mini(Object.assign({},p,b))).join('');
   const saved=mine.some(m=>same(m,p));

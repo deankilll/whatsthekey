@@ -770,26 +770,33 @@ html[dir=rtl] .trt{direction:rtl}
 .qc i{font-style:normal}
 .qc button{width:32px;height:32px;padding:0;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:18px;font-weight:700;line-height:1;cursor:pointer;touch-action:manipulation}
 .qc button:disabled{opacity:.35;cursor:default}
-.qbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;direction:ltr}
-.qbs button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-size:20px;font-weight:700;line-height:1.15;cursor:pointer}
-.qbs small{font-size:12px;font-weight:600;color:var(--mut)}
-.qbs button.on{background:#c54a0a;border-color:#c54a0a;color:#fff}.qbs button.on small{color:#fff}
-.qbs button.play{box-shadow:0 0 0 3px var(--ok)}
-.qc.big{justify-content:center;gap:14px}
-.qc.big b{font-size:17px;min-width:128px;text-align:center;unicode-bidi:plaintext}
-.qc.big button{width:44px;height:44px;font-size:24px}
+@media(max-width:599px){.dqs{grid-template-columns:minmax(0,1fr)}.dq{gap:5px}}
 #dg.adv .bn{font-size:max(11px,min(62cqw,18px))}
-@media(max-width:599px){.dqs{grid-template-columns:minmax(0,1fr)}.dq{gap:5px}#dg.adv .dc{height:42px!important}#dg.adv{gap:9px}.dbar:has(>.qbs){gap:9px}}
-/* advanced, phone: the whole rhythm above the quarter editor */
-.drun{display:grid;gap:7px;direction:ltr;margin:0 0 14px}
+/* phone: small window that edits one quarter, right above Start */
+.qed{position:fixed;left:10px;right:10px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:20;display:grid;gap:7px;padding:10px 12px 12px;border:1px solid #c54a0a;border-radius:16px;background:var(--card);box-shadow:0 10px 34px rgba(0,0,0,.32);direction:ltr}
+.qed .dr{grid-template-columns:48px minmax(0,1fr);gap:4px}
+.qed .dl{font-size:12px;line-height:1.1}
+#dg .qed .dc{height:44px!important}
+@media(max-width:599px){.mm:has(.qed) .gob{position:fixed;left:12px;right:12px;z-index:21}}
+.qc.big{gap:10px}
+.qc.big>b{flex:1;display:flex;flex-direction:column;align-items:center;font-size:17px;line-height:1.25}
+.qc.big small{font-size:13px;font-weight:600;color:var(--mut)}
+.qc.big span,.qc.big small{unicode-bidi:plaintext}
+.qc.big button{flex:none;width:44px;height:44px;font-size:24px}
+.qc.big .qx{font-size:17px;font-weight:400}
+/* advanced, phone: the full drum machine */
+.drun{display:grid;gap:8px;direction:ltr;margin:0 -6px}
 .drun[hidden]{display:none}
-.drun .rb{display:flex;align-items:center;gap:6px;min-width:0}
-.drun .rb small{flex:none;width:10px;font-size:12px;font-weight:700;color:var(--mut);text-align:center}
-.drun .rb.on small{color:#c54a0a}
-.drun .rqs{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;min-width:0}
-.drun button{display:grid;gap:2px;min-width:0;padding:2px;border-radius:6px;border:1px solid transparent;background:none;cursor:pointer}
-.drun button.on{border-color:#c54a0a}
-.drun i{height:var(--rh,18px);border-radius:3px;background:var(--bd)}
+.drun .rb{display:flex;gap:3px;min-width:0}
+.drun .rl,.drun button{display:grid;grid-template-rows:17px repeat(3,var(--rh,18px));gap:3px;align-items:center}
+.drun .rl{flex:none;width:38px;padding:4px 0;font-size:11.5px;font-weight:600;color:var(--mut)}
+.drun .rl b{font-size:14px}
+.drun .rb.on .rl b{color:#c54a0a}
+.drun .rqs{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;min-width:0}
+.drun button{min-width:0;padding:3px;border-radius:8px;border:1px solid transparent;background:none;color:var(--tx);font:inherit;cursor:pointer;touch-action:manipulation}
+.drun button b{grid-column:1/-1;font-size:14px;line-height:1;text-align:center}
+.drun button.on,.drun button.on:hover:not(:disabled){border-color:#c54a0a;background:var(--acbg);color:var(--tx)}
+.drun i{height:100%;border-radius:4px;background:var(--bd)}
 .drun i.x{background:var(--ok)}.drun i.y{background:#ecb53c}
 .drun i.p{box-shadow:0 0 0 2px #e8480f}
 /* share window: bars being sent */
@@ -1506,7 +1513,7 @@ const dRemap=(p,oB,oC,B,C)=>{const o={};for(const k of ['hh','sn','bd']){o[k]=Ar
 const dMplNow=()=>99;
 // ---- advanced mode (4/4 only): every quarter has its own number of cells. A bar with q=[n1,n2,n3,n4] is an advanced bar; its rows are flat arrays of n1+n2+n3+n4 cells ----
 const QMIN=3,QMAX=7,QNM={3:['טריולות','Triplets'],4:['שש עשריות','Sixteenths'],5:['קווינטולות','Quintuplets'],6:['סקסטולות','Sextuplets'],7:['ספטולות','Septuplets']};
-let dQ=0; // phone: the quarter being edited
+let dQ=0,dEd=false; // phone: the quarter being edited, and whether its small edit window is open
 const dAdv=()=>!!BARS[0].q,dQall=()=>matchMedia('(min-width:600px)').matches;
 const qOf=P=>P.q||Array(dB).fill(dC),qOff=(q,b)=>q.slice(0,b).reduce((a,n)=>a+n,0),qLen=q=>qOff(q,q.length);
 const qLoc=(q,st)=>{let b=0;while(b<q.length-1&&st>=q[b])st-=q[b++];return [b,st,q[b]]}; // step -> [quarter, cell in it, cells in it]
@@ -1524,7 +1531,7 @@ function qSet(bi,b,d){const P=BARS[bi],a=P.q[b],n=a+d;if(n<QMIN||n>QMAX)return;c
  const src=P._s[b]||(P._s[b]={hh:P.hh.slice(f,f+a),sn:P.sn.slice(f,f+a),bd:P.bd.slice(f,f+a)});
  for(const k of ['hh','sn','bd'])P[k].splice(f,a,...qMap(src[k],n));
  P.q[b]=n;dRetime(oq);if(bi!==dBar)dSelBar(bi);dBuild();dSync();document.dispatchEvent(new CustomEvent('wtkbars'))}
-function advOn(){const oq=dPlayQ().slice(),n=dC<QMIN?4:dC;BARS=BARS.map(P=>{const o=bMap(P,Array(4).fill(n));o.q=Array(4).fill(n);return o});dC=4;dN=16;DR=BARS[dBar];dQ=0;dRetime(oq);advUI()}
+function advOn(){const oq=dPlayQ().slice(),n=dC<QMIN?4:dC;BARS=BARS.map(P=>{const o=bMap(P,Array(4).fill(n));o.q=Array(4).fill(n);return o});dC=4;dN=16;DR=BARS[dBar];dQ=0;dEd=false;dRetime(oq);advUI()}
 async function advOff(){const C=BARS.every(P=>P.q.every(n=>n==3))?3:4,nb=BARS.map(P=>bMap(P,Array(4).fill(C))),lost=BARS.reduce((a,P,i)=>a+bHits(P)-bHits(nb[i]),0);
  if(lost&&await wtkAsk(EN?`Leaving Advanced will delete ${lost} marked ${lost==1?'cell':'cells'}. Leave?`:`יציאה מ"מתקדם" תמחק ${lost==1?'תא מסומן אחד':lost+' תאים מסומנים'}. לצאת?`,EN?['Leave','Cancel']:['יציאה','ביטול'])!==0)return false;
  if(!dAdv())return true;
@@ -1532,23 +1539,25 @@ async function advOff(){const C=BARS.every(P=>P.q.every(n=>n==3))?3:4,nb=BARS.ma
 function advUI(){dBuild();dSync();hdR();advBtn();document.dispatchEvent(new CustomEvent('wtkbars'))}
 function advBtn(){const a=dAdv(),b=$('adb');b.hidden=dB!=4;b.classList.toggle('on',a);b.setAttribute('aria-pressed',a);$('hdb').closest('.cc').style.visibility=a?'hidden':''}
 function advRows(bi){const P=BARS[bi],all=dQall(),qs=all?[0,1,2,3]:[dQ];
- const step=(b,big)=>`<div class="qc${big?' big':''}"><button type="button" data-qd="-1" data-qb="${bi}" data-q="${b}" ${P.q[b]<=QMIN?'disabled':''} aria-label="${EN?'Fewer cells, quarter':'פחות תאים, רבע'} ${b+1}">−</button><b>${big?`<i>${P.q[b]}</i> ${QNM[P.q[b]][EN?1:0]}`:P.q[b]}</b><button type="button" data-qd="1" data-qb="${bi}" data-q="${b}" ${P.q[b]>=QMAX?'disabled':''} aria-label="${EN?'More cells, quarter':'יותר תאים, רבע'} ${b+1}">+</button></div>`;
- let h=all?`<div class="qh">${qs.map(b=>step(b)).join('')}</div>`
-  :`<div class="qbs">${P.q.map((n,b)=>`<button type="button" data-qs="${b}" class="${b==dQ?'on':''}" aria-pressed="${b==dQ}"><small>${EN?'Quarter':'רבע'} ${b+1}</small>${n}</button>`).join('')}</div>${step(dQ,true)}`;
- DROWS.forEach(([k,n])=>{h+=`<div class="dr"><span class="dl">${n}</span><div class="dls"><div class="dqs">`+qs.map(b=>{const f=qOff(P.q,b);
+ const btn=(b,d,t,he,en)=>`<button type="button" data-qd="${d}" data-qb="${bi}" data-q="${b}" ${(d<0?P.q[b]<=QMIN:P.q[b]>=QMAX)?'disabled':''} aria-label="${EN?en:he} ${b+1}">${t}</button>`;
+ const step=(b,mid)=>btn(b,-1,'−','פחות תאים, רבע','Fewer cells, quarter')+`<b>${mid}</b>`+btn(b,1,'+','יותר תאים, רבע','More cells, quarter');
+ let h=all?`<div class="qh">${qs.map(b=>`<div class="qc">${step(b,P.q[b])}</div>`).join('')}</div>`
+  :`<div class="qed" role="dialog" aria-label="${EN?'Edit quarter':'עריכת רבע'} ${dQ+1}"><div class="qc big">${step(dQ,`<small>${BARS.length>1?`${dLbl()} ${bi+1} · `:''}${EN?'Quarter':'רבע'} ${dQ+1}</small><span><i>${P.q[dQ]}</i> ${QNM[P.q[dQ]][EN?1:0]}</span>`)}<button type="button" class="qx" data-qx aria-label="${EN?'Close':'סגור'}">✕</button></div>`;
+ DROWS.forEach(([k,n])=>{h+=`<div class="dr"><span class="dl">${all?n:RLB[k]}</span><div class="dls"><div class="dqs">`+qs.map(b=>{const f=qOff(P.q,b);
   return `<div class="dq" style="grid-template-columns:repeat(${P.q[b]},minmax(0,1fr))">${Array.from({length:P.q[b]},(_,j)=>`<button class="dc" data-b="${bi}" data-k="${k}" data-s="${f+j}" aria-label="${n} ${b+1}.${j+1}" aria-pressed="false">${j==0?`<span class="bn">${b+1}</span>`:''}</button>`).join('')}</div>`}).join('')+'</div></div></div>'});
- return h}
-// phone, advanced: the whole rhythm (all bars, all quarters) is always shown small above the quarter editor, and runs while playing
+ return all?h:h+'</div>'}
+function edClose(){if(!dEd)return;dEd=false;dBuild();dSync()}
+// phone, advanced: the full drum machine (all instruments, quarters and bars) is the main view; tapping a quarter opens a small window that edits it, also while playing
 const runOn=()=>dAdv()&&!dQall();let runCols=[];
+const RLB={hh:'Hi-hat',sn:'Snare',bd:'Bass'};
 function runUI(){const el=$('drun'),on=runOn();el.hidden=!on;runCols=[];if(!on){el.innerHTML='';return}
- const nb=BARS.length;el.style.setProperty('--rh',(nb==1?20:nb==2?17:13)+'px');
- el.innerHTML=BARS.map((P,bi)=>`<div class="rb${nb>1&&bi==dBar?' on':''}">${nb>1?`<small>${bi+1}</small>`:''}<div class="rqs">${P.q.map((n,b)=>{const f=qOff(P.q,b);
-  return `<button type="button" class="${bi==dBar&&b==dQ?'on':''}" data-rb="${bi}" data-rq="${b}" aria-label="${dLbl()} ${bi+1}, ${EN?'quarter':'רבע'} ${b+1}" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${['hh','sn','bd'].map(k=>Array.from({length:n},(_,j)=>{const v=P[k][f+j];return `<i data-s="${f+j}" class="${v==1?'x':v==2?'y':''}"></i>`}).join('')).join('')}</button>`}).join('')}</div></div>`).join('');
+ const nb=BARS.length;el.style.setProperty('--rh',[46,30,22,17][nb-1]+'px');
+ el.innerHTML=BARS.map((P,bi)=>`<div class="rb${nb>1&&bi==dBar?' on':''}"><div class="rl"><b>${nb>1?bi+1:''}</b>${DROWS.map(([k])=>`<span>${RLB[k]}</span>`).join('')}</div><div class="rqs">${P.q.map((n,b)=>{const f=qOff(P.q,b);
+  return `<button type="button" class="${dEd&&bi==dBar&&b==dQ?'on':''}" data-rb="${bi}" data-rq="${b}" aria-label="${dLbl()} ${bi+1}, ${EN?'quarter':'רבע'} ${b+1}" style="grid-template-columns:repeat(${n},minmax(0,1fr))"><b>${n}</b>${['hh','sn','bd'].map(k=>Array.from({length:n},(_,j)=>{const v=P[k][f+j];return `<i data-s="${f+j}" class="${v==1?'x':v==2?'y':''}"></i>`}).join('')).join('')}</button>`}).join('')}</div></div>`).join('');
  runCols=[...el.querySelectorAll('.rb')].map((x,bi)=>{const c=Array.from({length:qLen(BARS[bi].q)},()=>[]);x.querySelectorAll('i').forEach(i=>c[+i.dataset.s].push(i));return c});
  if(dCur>=0)runMark(dCur,dCurB)}
 function runMark(st,b){$('drun').querySelectorAll('i.p').forEach(e=>e.classList.remove('p'));if(st>=0&&runCols[b]&&runCols[b][st])runCols[b][st].forEach(e=>e.classList.add('p'))}
-function advClick(e){const q=e.target.closest('[data-qs]'),d=e.target.closest('[data-qd]');
- if(q){dQ=+q.dataset.qs;dBuild();dSync();const n=$('dg').querySelector(`[data-qs="${dQ}"]`);n&&n.focus({preventScroll:true});return true}
+function advClick(e){const d=e.target.closest('[data-qd]');if(e.target.closest('[data-qx]')){edClose();return true}
  if(d){const x=d.dataset;qSet(+x.qb,+x.q,+x.qd);const n=$('dg').querySelector(`[data-qd="${x.qd}"][data-qb="${x.qb}"][data-q="${x.q}"]`);n&&!n.disabled&&n.focus({preventScroll:true});return true}
  return false}
 const DROWS=[['hh','Hi-hat'],['sn','Snare drum'],['bd','Bass drum']];
@@ -1574,7 +1583,7 @@ function trShow(st,rd){const d=TRL[st],set=(id,v)=>{$(id).style.setProperty('--v
 function trReset(){trN=0;trNew=true;trShow(0,1)}
 function trToggle(){trOn=!trOn;trN=0;trShow(0,1);dBarUI();$('trw').hidden=$('trt').hidden=!trOn}
 function dBuild(){
- dMpl=dMplNow();const wide=dWide(),show=wide?BARS.map((_,i)=>i):[dBar];let h='';
+ dMpl=dMplNow();const wide=dWide(),show=wide?BARS.map((_,i)=>i):runOn()&&!dEd?[]:[dBar];let h='';
  show.forEach(bi=>{h+=`<div class="dbar${bi==dBar&&BARS.length>1?' cur':''}" data-bar="${bi}">`;
   if(wide)h+=`<div class="dbh"><button type="button" class="dbn" data-sel="${bi}">${dLbl()} ${bi+1}</button><span>${BARS.length<MAXB?`<button type="button" class="dup" data-dup="${bi}" aria-label="${window.WTK_LANG=='en'?'Duplicate':'שכפל'} ${dLbl()} ${bi+1}">⧉ ${window.WTK_LANG=='en'?'Duplicate':'שכפל'}</button>`:''}<button type="button" data-del="${bi}" aria-label="✕ ${dLbl()} ${bi+1}">✕</button></span></div>`;
   if(dAdv())h+=advRows(bi);else DROWS.forEach(([k,n])=>{h+=`<div class="dr"><span class="dl">${n}</span><div class="dls"><div class="dcs">`;
@@ -1605,7 +1614,7 @@ function dGrid(B,C){if(B==dB&&C==dC)return;const oc=dC,ob=dB;dB=B;dC=C;dN=B*C;co
 function dFlash(s,b){b=b||0;if(dCur>=0&&dCols[dCurB]&&dCols[dCurB][dCur])dCols[dCurB][dCur].forEach(e=>e.classList.remove('cur'));
  if(dCurB!==b||s<0)document.querySelectorAll('#dov .b').forEach((e,i)=>e.classList.toggle('play',s>=0&&i==b));
  dCur=s;dCurB=s>=0?b:-1;if(runCols.length)runMark(s,b);if(s>=0&&dCols[b]&&dCols[b][s])dCols[b][s].forEach(e=>e.classList.add('cur'));
- if(dAdv()&&!dQall()){const pq=s>=0&&(dWide()||b==dBar)?qLoc(BARS[b].q,s)[0]:-1;$('dg').querySelectorAll('[data-qs]').forEach((e,i)=>e.classList.toggle('play',i==pq))}
+
  document.querySelectorAll('#dov i.p').forEach(e=>e.classList.remove('p'));
  if(s>=0){const bx=document.querySelectorAll('#dov .b')[b];bx&&bx.querySelectorAll('div').forEach(r=>{const c=r.children[s];c&&c.classList.add('p')})}}
 function hdR(){$('hdb').innerHTML=dDiv?dvIcon(dDiv)+'<span>▾</span>':'<span>בחר ▾</span>';$('hdm').innerHTML=(dB==6?HDIVS.filter(x=>x[0]!=3):HDIVS).map(([n,t])=>`<button data-n="${n}" title="${t}" class="${n==dDiv?'on':''}">${dvIcon(n)}</button>`).join('')}
@@ -1617,7 +1626,7 @@ function dSetDiv(n){if(dB==6&&n==3)n=2;dDiv=n;const setHH=f=>BARS.forEach(p=>{p.
 let dOn=false,metSub=1,metBeats=4;
 // two tabs on one page: metronome (t5) and drum machine (t6)
 function mTabs(){const v=!$('p5').hidden;$('t5').classList.toggle('on',v&&!dOn);$('t6').classList.toggle('on',v&&dOn)}
-function dSetMode(on){if(mRun)mStop();
+function dSetMode(on){if(mRun)mStop();edClose();
  if(on&&!dOn){metSub=mSubN;metBeats=mBeats;mSubN=1;mBeats=dB}else if(!on&&dOn){mSubN=metSub;mBeats=metBeats}
  dOn=on;document.querySelectorAll('#mbu [data-m]').forEach(e=>e.classList.toggle('off',e.dataset.m!=(on?'drum':'met')));
  mTabs();mDots()}
@@ -1633,7 +1642,13 @@ function dBarCmd(e){const el=e.target.closest('[data-sel],[data-add],[data-dup],
  else if(el.hasAttribute('data-loop')){dLoop=!dLoop;dBarUI();return true}
  else return true;
  DR=BARS[dBar];dRetime(oq);dBuild();dSync();document.dispatchEvent(new CustomEvent('wtkbars'));return true}
-$('drun').onclick=e=>{const b=e.target.closest('[data-rq]');if(!b)return;dQ=+b.dataset.rq;dSelBar(+b.dataset.rb)};
+$('drun').onclick=e=>{const b=e.target.closest('[data-rq]');if(!b)return;const q=+b.dataset.rq,bi=+b.dataset.rb;
+ if(dEd&&q==dQ&&bi==dBar){edClose();return}
+ dEd=true;dQ=q;dSelBar(bi);
+ // keep the tapped quarter visible above the edit window
+ const w=document.querySelector('.qed'),t=$('drun').querySelector(`[data-rb="${bi}"][data-rq="${q}"]`);if(w&&t){const over=t.getBoundingClientRect().bottom+10-w.getBoundingClientRect().top;if(over>0)scrollBy({top:over})}};
+document.addEventListener('click',e=>{if(dEd&&!e.composedPath().some(x=>x.matches&&x.matches('.qed,[data-rq],.gob,.dlgb,.rxo')))edClose()});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&!document.querySelector('.rxo,.dlgb'))edClose()});
 $('bartb').onclick=e=>{if(e.target.closest('[data-ci]'))ciToggle();else if(e.target.closest('[data-tr]'))trToggle();else dBarCmd(e)};$('dov').onclick=dBarCmd;
 ['(min-width:900px)','(min-width:600px)'].forEach(m=>matchMedia(m).addEventListener('change',()=>{dBuild();dSync()}));
 $('adb').onclick=()=>{dAdv()?advOff():advOn()};advBtn();
@@ -1714,7 +1729,7 @@ document.addEventListener('keydown',e=>{
  if($('p5').hidden)return;const t=e.target;
  // no shortcuts while typing in any text field, or while a window is open above the page
  if(t.isContentEditable||t.matches&&t.matches('select,textarea,input:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=button])'))return;
- if(menuOpen||document.querySelector('.rxo,.dlgb'))return;
+ if(menuOpen||document.querySelector('.rxo,.dlgb,.qed'))return;
  if(e.code=='Space'){e.preventDefault();if(!e.repeat)(mRun?mStop():mStart());return}
  const st=e.shiftKey?5:1;
  if(e.key=='ArrowUp'){e.preventDefault();mSet(mBpm+st)}
@@ -1930,7 +1945,7 @@ function menuHtml(){
   `<div><h3>${T('מראה','Appearance')}</h3>${seg('theme',[['light','☀️ '+T('בהיר','Light')],['dark','🌙 '+T('כהה','Dark')]],th)}</div>`+
   `<div><h3>${T('צליל מטרונום','Metronome sound')}</h3><div class="sopt">${snd.map(([v,l])=>`<button type="button" data-snd="${v}" class="${v==mSnd?'on':''}" aria-pressed="${v==mSnd}"><span>${l}</span><span class="ck">✓</span></button>`).join('')}</div></div>`+
   (hasKey()?`<div><h3>${T('מפתח API','API key')}</h3><div class="sopt"><button type="button" data-delkey="1"><span>${T('מחק את מפתח ה-API','Delete the API key')}</span></button></div></div>`:'')+
-  `<div class="credit">${T('נכתב על ידי דין קילשטיין','Written by Dean Kilstein')} · v2.0.54</div>`}
+  `<div class="credit">${T('נכתב על ידי דין קילשטיין','Written by Dean Kilstein')} · v2.0.55</div>`}
 function hasKey(){try{return !!localStorage.getItem('wtk_key')}catch(e){return false}}
 function openMenu(){menuOpen=true;$('smenu').innerHTML=menuHtml();$('smenu').hidden=false;$('gear').setAttribute('aria-expanded','true')}
 function closeMenu(){menuOpen=false;$('smenu').hidden=true;$('gear').setAttribute('aria-expanded','false')}
@@ -2248,7 +2263,7 @@ try{// "Rhythms" menu for the drum machine — built-in grooves + the user's own
  document.addEventListener('wtkbars',()=>{if(cur){edited=true;label()}});
  ['drs','dcl'].forEach(id=>document.getElementById(id).addEventListener('click',()=>{cur=null;edited=false;label()}));
  document.addEventListener('wtkmeter',()=>{cur=null;edited=false;label()});
- function apply(p){if(mRun)mStop();BARS=[dAdv()?drs(dB,dC):BARS[0]];dBar=0;dQ=0;DR=BARS[0];dLoop=false;
+ function apply(p){if(mRun)mStop();BARS=[dAdv()?drs(dB,dC):BARS[0]];dBar=0;dQ=0;dEd=false;DR=BARS[0];dLoop=false;
   dGrid(p.B,p.C);for(const k of ['hh','sn','bd'])DR[k]=p[k].slice(0,dN).concat(Array(Math.max(0,dN-p[k].length)).fill(0));
   if(p.bars&&p.bars.length>1){BARS=p.bars.map((b,i)=>i==0?DR:{hh:b.hh.slice(),sn:b.sn.slice(),bd:b.bd.slice()});BARS.forEach((b,i)=>{if(i==0)for(const k of ['hh','sn','bd'])DR[k]=p.bars[0][k].slice()})}
   if(p.q){BARS=(p.bars||[p]).map(bCl);DR=BARS[0]}

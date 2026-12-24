@@ -784,6 +784,18 @@ html[dir=rtl] .trt{direction:rtl}
 .qc.big button{width:44px;height:44px;font-size:24px}
 #dg.adv .bn{font-size:max(11px,min(62cqw,18px))}
 @media(max-width:599px){.dqs{grid-template-columns:minmax(0,1fr)}.dq{gap:5px}#dg.adv .dc{height:48px!important}}
+/* advanced, phone: running view of the whole rhythm while playing */
+.drun{display:grid;gap:7px;direction:ltr;margin:0 0 14px}
+.drun[hidden]{display:none}
+.drun .rb{display:flex;align-items:center;gap:6px;min-width:0}
+.drun .rb small{flex:none;width:10px;font-size:12px;font-weight:700;color:var(--mut);text-align:center}
+.drun .rb.on small{color:#c54a0a}
+.drun .rqs{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;min-width:0}
+.drun button{display:grid;gap:2px;min-width:0;padding:2px;border-radius:6px;border:1px solid transparent;background:none;cursor:pointer}
+.drun button.on{border-color:#c54a0a}
+.drun i{height:var(--rh,18px);border-radius:3px;background:var(--bd)}
+.drun i.x{background:var(--ok)}.drun i.y{background:#ecb53c}
+.drun i.p{box-shadow:0 0 0 2px #e8480f}
 /* share window: bars being sent */
 .rxs.sm .shc{font-size:15px;font-weight:700;margin:14px 0 8px}
 .rxs.sm .shb.two{grid-template-columns:1fr 1fr;gap:12px}
@@ -831,7 +843,7 @@ html[dir=rtl] .trt{direction:rtl}
   <div class="mf" id="mbu">
    <div class="sk top">
     <div class="pv" data-m="met" id="vmet"><div id="md" class="beat"></div></div>
-    <div class="pv drum off" data-m="drum" id="dgw"><div class="bartb" id="bartb"></div><div class="dov" id="dov" hidden></div><div class="dg" id="dg"></div><div class="trw" id="trw" hidden><span>תופים</span><div class="trv" id="trd"></div><b id="trdp">100%</b><span>מטרונום</span><div class="trv me" id="trm"></div><b id="trmp">0%</b></div><div class="trt" id="trt" role="status" hidden></div></div>
+    <div class="pv drum off" data-m="drum" id="dgw"><div class="bartb" id="bartb"></div><div class="dov" id="dov" hidden></div><div class="drun" id="drun" hidden></div><div class="dg" id="dg"></div><div class="trw" id="trw" hidden><span>תופים</span><div class="trv" id="trd"></div><b id="trdp">100%</b><span>מטרונום</span><div class="trv me" id="trm"></div><b id="trmp">0%</b></div><div class="trt" id="trt" role="status" hidden></div></div>
    </div>
    <div class="ctl">
     <div class="cc"><span class="lb">חלוקה:</span><div class="sk">
@@ -1408,15 +1420,19 @@ function dHit(key,t,vol,hat){const s=mAc.createBufferSource(),g=mAc.createGain()
  s.onended=()=>{dLive=dLive.filter(x=>x!==v);if(dHat===v)dHat=null};dLive.push(v);s.start(t,dOff[key]||0)}
 function dSilence(){if(!mAc)return;const n=mAc.currentTime;dLive.forEach(v=>{try{v.g.gain.cancelScheduledValues(n);v.g.gain.setValueAtTime(v.g.gain.value,n);v.g.gain.linearRampToValueAtTime(0,n+0.03);v.s.stop(n+0.04)}catch(e){}});dLive=[];dHat=null}
 
+// every metronome sound goes through one node, so Stop also silences clicks that were already scheduled (the whole count-in is scheduled ahead)
+let mBus=null;
+function mOut(){if(!mBus||mBus.context!==mAc){mBus=mAc.createGain();mBus.connect(mAc.destination)}return mBus}
+function mHush(){const b=mBus;mBus=null;if(!b)return;const n=b.context.currentTime;try{b.gain.setValueAtTime(1,n);b.gain.linearRampToValueAtTime(0,n+0.015)}catch(e){}setTimeout(()=>{try{b.disconnect()}catch(e){}},80)}
 function mClick(t,acc,vol){const v=vol===undefined?1:vol;
  if(mSnd=='electro')return mElectro(t,acc,v);
  if(mSnd=='wood')return mWood(t,acc,v);
- const s=mAc.createBufferSource(),g=mAc.createGain();s.buffer=mBuf[acc?'a':'n'];g.gain.value=mVol*v;s.connect(g);g.connect(mAc.destination);s.start(t)}
+ const s=mAc.createBufferSource(),g=mAc.createGain();s.buffer=mBuf[acc?'a':'n'];g.gain.value=mVol*v;s.connect(g);g.connect(mOut());s.start(t)}
 function mElectro(t,acc,v){const o=mAc.createOscillator(),f=mAc.createBiquadFilter(),g=mAc.createGain();
  o.type='square';o.frequency.value=acc?1568:1047;f.type='lowpass';f.frequency.value=5200;
  g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(0.5*mVol*v,t+0.002);g.gain.setValueAtTime(0.5*mVol*v,t+0.035);g.gain.exponentialRampToValueAtTime(0.0001,t+0.16);
- o.connect(f);f.connect(g);g.connect(mAc.destination);o.start(t);o.stop(t+0.18)}
-function mWood(t,acc,v){const f0=acc?1250:900,out=mAc.createGain();out.gain.value=0.8*mVol*v;out.connect(mAc.destination);
+ o.connect(f);f.connect(g);g.connect(mOut());o.start(t);o.stop(t+0.18)}
+function mWood(t,acc,v){const f0=acc?1250:900,out=mAc.createGain();out.gain.value=0.8*mVol*v;out.connect(mOut());
  [[1,0.9,0.16],[2.4,0.35,0.09],[3.9,0.12,0.05]].forEach(([m,a,d])=>{const o=mAc.createOscillator(),g=mAc.createGain();o.type='sine';
   o.frequency.setValueAtTime(f0*m*1.08,t);o.frequency.exponentialRampToValueAtTime(f0*m,t+0.012);
   g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(a*0.8,t+0.001);g.gain.setValueAtTime(a*0.8,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
@@ -1440,7 +1456,7 @@ function mSched(){
    dv=TRL[trStage()]/100;if(dOn&&dv<1&&qj==0)mClick(t,st==0,1-dv)}
   trNew=false;
   onStepTrigger(st,t,{hh:P.hh[st],sn:P.sn[st],bd:P.bd[st]},dv);
-  setTimeout(()=>{if(!mRun)return;if(pb!==dBar&&!dLoop&&BARS.length>1&&!dWide())dSelBar(pb);dFlash(st,pb)},Math.max(0,(t-mAc.currentTime)*1000));
+  setTimeout(()=>{if(!mRun)return;if(pb!==dBar&&!dLoop&&BARS.length>1&&!dWide()&&!runOn())dSelBar(pb);dFlash(st,pb)},Math.max(0,(t-mAc.currentTime)*1000));
   dNext+=60/mBpm/(dB==6?4:qn);dStep++;if(dStep>=qLen(q))dWrap()}
 }
 // --- keep screen awake while the metronome/drums play or the tuner is open (Screen Wake Lock; silently skipped where unsupported) ---
@@ -1450,7 +1466,7 @@ window.wtkWake=(function(){let lk=null,busy=false;const need=()=>(typeof mRun!='
 let mTok=0;
 async function mStart(){if(mBusy)return;iosAudioFix();mBusy=true;try{mAc=mAc||new (window.AudioContext||window.webkitAudioContext)();await mAc.resume();if(!mBuf)await mMake()}catch(e){mBusy=false;return}
  if(dOn&&!dBuf){try{await dLoad()}catch(e){}}
- mBusy=false;mRun=true;mBeat=0;mNext=mAc.currentTime+0.06;dStep=0;dPB=dLoop?dBar:0;dNext=mNext;trReset();
+ mBusy=false;mRun=true;if(dAdv()){dBarUI();runUI()}mBeat=0;mNext=mAc.currentTime+0.06;dStep=0;dPB=dLoop?dBar:0;dNext=mNext;trReset();
  const tok=++mTok;let ciEnd=0;
  if(dOn&&ciOn){const beat=60/mBpm/(dB==6?4:dC)*(dN/dB);
   for(let k=0;k<dB;k++){const t=mNext+k*beat;mClick(t,k==0,1);
@@ -1459,7 +1475,7 @@ async function mStart(){if(mBusy)return;iosAudioFix();mBusy=true;try{mAc=mAc||ne
  mSched();mTimer=setInterval(mSched,25);
  if(ciEnd)setTimeout(()=>{if(mRun&&tok==mTok)$('mgo').textContent='עצור'},Math.max(0,(ciEnd-mAc.currentTime)*1000));else $('mgo').textContent='עצור';
  wtkWake()}
-function mStop(){mRun=false;mTok++;clearInterval(mTimer);try{wtkWake()}catch(e){}dSilence();trReset();$('mgo').textContent='התחל';mFlash(-1);dFlash(-1)}
+function mStop(){mRun=false;mTok++;clearInterval(mTimer);try{wtkWake()}catch(e){}dSilence();mHush();trReset();$('mgo').textContent='התחל';mFlash(-1);dFlash(-1);if(dAdv()){dBarUI();runUI()}}
 function rPaint(r){if(r)r.style.setProperty('--p',((r.value-r.min)/(r.max-r.min)*100)+'%')}
 function mSet(v){mBpm=Math.max(30,Math.min(350,Math.round(v)||120));$('mb').value=mBpm;$('ms').value=mBpm;rPaint($('ms'))}
 $('mgo').onclick=()=>mRun?mStop():mStart();
@@ -1525,6 +1541,15 @@ function advRows(bi){const P=BARS[bi],all=dQall(),qs=all?[0,1,2,3]:[dQ];
  DROWS.forEach(([k,n])=>{h+=`<div class="dr"><span class="dl">${n}</span><div class="dls"><div class="dqs">`+qs.map(b=>{const f=qOff(P.q,b);
   return `<div class="dq" style="grid-template-columns:repeat(${P.q[b]},minmax(0,1fr))">${Array.from({length:P.q[b]},(_,j)=>`<button class="dc" data-b="${bi}" data-k="${k}" data-s="${f+j}" aria-label="${n} ${b+1}.${j+1}" aria-pressed="false">${j==0?`<span class="bn">${b+1}</span>`:''}</button>`).join('')}</div>`}).join('')+'</div></div></div>'});
  return h}
+// phone, advanced, while playing: a small running view of the whole rhythm (all bars, all quarters) above the quarter editor
+const runOn=()=>mRun&&dOn&&dAdv()&&!dQall();let runCols=[];
+function runUI(){const el=$('drun'),on=runOn();el.hidden=!on;runCols=[];if(!on){el.innerHTML='';return}
+ const nb=BARS.length;el.style.setProperty('--rh',(nb==1?22:nb==2?18:13)+'px');
+ el.innerHTML=BARS.map((P,bi)=>`<div class="rb${nb>1&&bi==dBar?' on':''}">${nb>1?`<small>${bi+1}</small>`:''}<div class="rqs">${P.q.map((n,b)=>{const f=qOff(P.q,b);
+  return `<button type="button" class="${bi==dBar&&b==dQ?'on':''}" data-rb="${bi}" data-rq="${b}" aria-label="${dLbl()} ${bi+1}, ${EN?'quarter':'רבע'} ${b+1}" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${['hh','sn','bd'].map(k=>Array.from({length:n},(_,j)=>{const v=P[k][f+j];return `<i data-s="${f+j}" class="${v==1?'x':v==2?'y':''}"></i>`}).join('')).join('')}</button>`}).join('')}</div></div>`).join('');
+ runCols=[...el.querySelectorAll('.rb')].map((x,bi)=>{const c=Array.from({length:qLen(BARS[bi].q)},()=>[]);x.querySelectorAll('i').forEach(i=>c[+i.dataset.s].push(i));return c});
+ if(dCur>=0)runMark(dCur,dCurB)}
+function runMark(st,b){$('drun').querySelectorAll('i.p').forEach(e=>e.classList.remove('p'));if(st>=0&&runCols[b]&&runCols[b][st])runCols[b][st].forEach(e=>e.classList.add('p'))}
 function advClick(e){const q=e.target.closest('[data-qs]'),d=e.target.closest('[data-qd]');
  if(q){dQ=+q.dataset.qs;dBuild();dSync();const n=$('dg').querySelector(`[data-qs="${dQ}"]`);n&&n.focus({preventScroll:true});return true}
  if(d){const x=d.dataset;qSet(+x.qb,+x.q,+x.qd);const n=$('dg').querySelector(`[data-qd="${x.qd}"][data-qb="${x.qb}"][data-q="${x.q}"]`);n&&!n.disabled&&n.focus({preventScroll:true});return true}
@@ -1574,15 +1599,15 @@ function dBarUI(){const n=BARS.length,t=$('bartb'),ov=$('dov'),wide=dWide(),EN=w
  r1+=`<button type="button" class="tl shr" data-share>🔗 ${EN?'Share':'שתף'}</button>`;
  r1+=tg;
  t.innerHTML=`<div class="dbr">${r1}</div>`;
- if(!wide&&n>1){ov.hidden=false;ov.innerHTML=BARS.map((p,bi)=>`<button type="button" class="b${bi==dBar?' on':''}" data-sel="${bi}" aria-label="${dLbl()} ${bi+1}"><span class="n">${bi+1}</span>${['hh','sn','bd'].map(k=>`<div style="grid-template-columns:${p.q?p.q.map(n=>`repeat(${n},minmax(0,${420/n}fr))`).join(' '):`repeat(${dN},1fr)`}">${p[k].map(v=>`<i class="${v==1?'x':v==2?'y':''}"></i>`).join('')}</div>`).join('')}</button>`).join('')}
+ if(!wide&&n>1&&!runOn()){ov.hidden=false;ov.innerHTML=BARS.map((p,bi)=>`<button type="button" class="b${bi==dBar?' on':''}" data-sel="${bi}" aria-label="${dLbl()} ${bi+1}"><span class="n">${bi+1}</span>${['hh','sn','bd'].map(k=>`<div style="grid-template-columns:${p.q?p.q.map(n=>`repeat(${n},minmax(0,${420/n}fr))`).join(' '):`repeat(${dN},1fr)`}">${p[k].map(v=>`<i class="${v==1?'x':v==2?'y':''}"></i>`).join('')}</div>`).join('')}</button>`).join('')}
  else{ov.hidden=true;ov.innerHTML=''}}
 function dSelBar(i){dBar=Math.max(0,Math.min(BARS.length-1,i));DR=BARS[dBar];
  if(dWide()){document.querySelectorAll('#dg .dbar').forEach(e=>e.classList.toggle('cur',+e.dataset.bar==dBar));dBarUI()}else{dBuild();dSync()}}
-function dSync(){$('dg').querySelectorAll('.dc').forEach(b=>{const P=BARS[+b.dataset.b]||DR,v=P[b.dataset.k][+b.dataset.s];b.classList.toggle('act',v==1);b.classList.toggle('acc',v==2);b.setAttribute('aria-pressed',v>0?(v==2?'mixed':'true'):'false')});if(BARS.length>1&&!dWide())dBarUI()}
+function dSync(){$('dg').querySelectorAll('.dc').forEach(b=>{const P=BARS[+b.dataset.b]||DR,v=P[b.dataset.k][+b.dataset.s];b.classList.toggle('act',v==1);b.classList.toggle('acc',v==2);b.setAttribute('aria-pressed',v>0?(v==2?'mixed':'true'):'false')});if(BARS.length>1&&!dWide())dBarUI();runUI()}
 function dGrid(B,C){if(B==dB&&C==dC)return;const oc=dC,ob=dB;dB=B;dC=C;dN=B*C;const b0=drs(B,C);BARS=BARS.length>1?BARS.map(p=>dRemap(p,ob,oc,B,C)):[b0];DR=BARS[dBar]||BARS[0];dBuild();dSync();dStep=Math.min(Math.floor(dStep/oc),B-1)*C;$('dgx').value=B}
 function dFlash(s,b){b=b||0;if(dCur>=0&&dCols[dCurB]&&dCols[dCurB][dCur])dCols[dCurB][dCur].forEach(e=>e.classList.remove('cur'));
  if(dCurB!==b||s<0)document.querySelectorAll('#dov .b').forEach((e,i)=>e.classList.toggle('play',s>=0&&i==b));
- dCur=s;dCurB=s>=0?b:-1;if(s>=0&&dCols[b]&&dCols[b][s])dCols[b][s].forEach(e=>e.classList.add('cur'));
+ dCur=s;dCurB=s>=0?b:-1;if(runCols.length)runMark(s,b);if(s>=0&&dCols[b]&&dCols[b][s])dCols[b][s].forEach(e=>e.classList.add('cur'));
  if(dAdv()&&!dQall()){const pq=s>=0&&(dWide()||b==dBar)?qLoc(BARS[b].q,s)[0]:-1;$('dg').querySelectorAll('[data-qs]').forEach((e,i)=>e.classList.toggle('play',i==pq))}
  document.querySelectorAll('#dov i.p').forEach(e=>e.classList.remove('p'));
  if(s>=0){const bx=document.querySelectorAll('#dov .b')[b];bx&&bx.querySelectorAll('div').forEach(r=>{const c=r.children[s];c&&c.classList.add('p')})}}
@@ -1610,6 +1635,7 @@ function dBarCmd(e){const el=e.target.closest('[data-sel],[data-add],[data-dup],
  else if(el.hasAttribute('data-loop')){dLoop=!dLoop;dBarUI();return true}
  else return true;
  DR=BARS[dBar];dRetime(oq);dBuild();dSync();document.dispatchEvent(new CustomEvent('wtkbars'));return true}
+$('drun').onclick=e=>{const b=e.target.closest('[data-rq]');if(!b)return;dQ=+b.dataset.rq;dSelBar(+b.dataset.rb)};
 $('bartb').onclick=e=>{if(e.target.closest('[data-ci]'))ciToggle();else if(e.target.closest('[data-tr]'))trToggle();else dBarCmd(e)};$('dov').onclick=dBarCmd;
 ['(min-width:900px)','(min-width:600px)'].forEach(m=>matchMedia(m).addEventListener('change',()=>{dBuild();dSync()}));
 $('adb').onclick=()=>{dAdv()?advOff():advOn()};advBtn();
@@ -1906,7 +1932,7 @@ function menuHtml(){
   `<div><h3>${T('מראה','Appearance')}</h3>${seg('theme',[['light','☀️ '+T('בהיר','Light')],['dark','🌙 '+T('כהה','Dark')]],th)}</div>`+
   `<div><h3>${T('צליל מטרונום','Metronome sound')}</h3><div class="sopt">${snd.map(([v,l])=>`<button type="button" data-snd="${v}" class="${v==mSnd?'on':''}" aria-pressed="${v==mSnd}"><span>${l}</span><span class="ck">✓</span></button>`).join('')}</div></div>`+
   (hasKey()?`<div><h3>${T('מפתח API','API key')}</h3><div class="sopt"><button type="button" data-delkey="1"><span>${T('מחק את מפתח ה-API','Delete the API key')}</span></button></div></div>`:'')+
-  `<div class="credit">${T('נכתב על ידי דין קילשטיין','Written by Dean Kilstein')} · v2.0.52</div>`}
+  `<div class="credit">${T('נכתב על ידי דין קילשטיין','Written by Dean Kilstein')} · v2.0.53</div>`}
 function hasKey(){try{return !!localStorage.getItem('wtk_key')}catch(e){return false}}
 function openMenu(){menuOpen=true;$('smenu').innerHTML=menuHtml();$('smenu').hidden=false;$('gear').setAttribute('aria-expanded','true')}
 function closeMenu(){menuOpen=false;$('smenu').hidden=true;$('gear').setAttribute('aria-expanded','false')}
